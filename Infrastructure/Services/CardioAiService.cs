@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Text;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -31,10 +29,7 @@ public class CardioAiService(
         GenerateAiCardioRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(_options.ApiKey))
-        {
-            throw new ValidationException("El servicio de IA no está configurado (GEMINI_API_KEY faltante).");
-        }
+        GeminiApiHelper.EnsureApiKeyConfigured(_options, "El servicio de IA no está configurado (GEMINI_API_KEY faltante).");
 
         var duration = Math.Clamp(request.DurationMinutes, 10, 120);
         var env = string.Equals(request.Environment, "Gym", StringComparison.OrdinalIgnoreCase) ? "Gym" : "Outdoor";
@@ -126,74 +121,15 @@ public class CardioAiService(
         };
     }
 
-    private async Task<string> CallGeminiTextApiAsync(string prompt, CancellationToken cancellationToken)
+    private Task<string> CallGeminiTextApiAsync(string prompt, CancellationToken cancellationToken)
     {
-        var primaryModel = string.IsNullOrWhiteSpace(_options.Model) ? "gemini-3.5-flash-lite" : _options.Model.Trim();
-        var candidateModels = new List<string> { primaryModel };
-        foreach (var m in new[] { "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash" })
-        {
-            if (!candidateModels.Contains(m)) candidateModels.Add(m);
-        }
-
-        var requestBody = new
-        {
-            contents = new[] { new { parts = new object[] { new { text = prompt } } } },
-            generationConfig = new { response_mime_type = "application/json", temperature = 0.35 }
-        };
-
-        var client = _httpClientFactory.CreateClient("GeminiVision");
-        var jsonPayload = JsonSerializer.Serialize(requestBody);
-        HttpResponseMessage? lastResponse = null;
-        string? successfulResponseBody = null;
-
-        foreach (var candidateModel in candidateModels)
-        {
-            var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{candidateModel}:generateContent?key={_options.ApiKey}";
-            try
-            {
-                using var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-                var response = await client.PostAsync(endpoint, httpContent, cancellationToken);
-                var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
-
-                if (response.IsSuccessStatusCode)
-                {
-                    successfulResponseBody = responseBody;
-                    break;
-                }
-
-                lastResponse = response;
-                if (response.StatusCode == HttpStatusCode.ServiceUnavailable ||
-                    response.StatusCode == (HttpStatusCode)429 ||
-                    response.StatusCode == HttpStatusCode.NotFound ||
-                    (int)response.StatusCode >= 500)
-                {
-                    await Task.Delay(350, cancellationToken);
-                    continue;
-                }
-
-                throw new ValidationException($"Error al comunicarse con Google Gemini API ({response.StatusCode}).");
-            }
-            catch (ValidationException) { throw; }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogWarning(ex, "Fallo al invocar Gemini Cardio con '{Model}'", candidateModel);
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(successfulResponseBody))
-        {
-            throw new ValidationException($"No se pudo generar el plan de cardio ({lastResponse?.StatusCode}). Intenta nuevamente.");
-        }
-
-        using var doc = JsonDocument.Parse(successfulResponseBody);
-        var candidates = doc.RootElement.GetProperty("candidates");
-        var textContent = candidates[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
-        if (string.IsNullOrWhiteSpace(textContent))
-        {
-            throw new ValidationException("Respuesta vacía recibida desde Cardio Coach IA.");
-        }
-
-        return AiJsonSanitizer.ExtractJson(textContent);
+        return GeminiApiHelper.GenerateJsonTextAsync(
+            _httpClientFactory,
+            _options,
+            _logger,
+            prompt,
+            "el plan de cardio",
+            cancellationToken);
     }
 
     private sealed class AiCardioRawPayload

@@ -379,24 +379,24 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
     ```
     Configura tus credenciales de base de datos PostgreSQL, configuración JWT y **credenciales S3 (AWS SDK / MinIO)** dentro del `.env`.
 
-### Cómo Obtener y Configurar tu Google Gemini API Key (Chef IA & Nexodus Lens)
+### Cómo Obtener y Configurar tu Google Gemini API Key (Chef IA, Nexodus Lens, Rutinas IA & Cardio IA)
 
-Nexodus Lens y el Chef IA utilizan el modelo `gemini-3.8-flash` (con respaldo a `gemini-3.5-flash-lite`) para la generación y reconocimiento inteligente de recetas y platos. Para activarlo:
+Los servicios de IA (`RoutineAiService`, `CardioAiService`, `RecipeAiService` y `GeminiVisionService`) utilizan `GeminiApiHelper` con el modelo predeterminado `gemini-3.5-flash-lite` (y respaldo automático a `gemini-3.1-flash-lite` y `gemini-4-hydrogen`) enviando la clave mediante la cabecera `x-goog-api-key`. Para activarlo:
 
 1. **Entrar a Google AI Studio:**
    - Dirígete a [Google AI Studio](https://aistudio.google.com/).
    - Inicia sesión con tu cuenta de Google.
 2. **Generar la API Key:**
    - En el menú lateral o superior, haz clic en **"Get API key"** (o "Crear clave de API").
-   - Selecciona **"Create API key in new project"** (o en un proyecto de Google Cloud existente).
-   - Copia la clave alfanumérica generada (ej. `AIzaSy...`).
+   - Selecciona **"Create API key in new project"** (o en un proyecto de Google Cloud existente con **Generative Language API** habilitada).
+   - Copia la clave alfanumérica generada (ej. `AIzaSy...` para Google AI Studio; si el proyecto usa claves `AQ...` verifica que correspondan a Gemini Developer API y no a Vertex AI Express).
 3. **Configurarla en tu archivo `.env`:**
    - Abre tu archivo `.env` en la raíz de `Nexodus-Back` y añade:
      ```env
      GEMINI_API_KEY=AIzaSyTuClaveDeApiAqui
-     GEMINI_MODEL=gemini-3.8-flash
+     GEMINI_MODEL=gemini-3.5-flash-lite
      ```
-   *Nota: La capa gratuita de Google AI Studio ofrece miles de peticiones mensuales sin costo. Si la variable no está configurada, el endpoint retornará una respuesta ProblemDetails explicativa indicando cómo habilitarla.*
+   *Nota: La capa gratuita de Google AI Studio ofrece peticiones sin costo. Si la variable falta o Google rechaza la clave (`API_KEY_INVALID`), el endpoint retornará una respuesta ProblemDetails explicativa indicando qué verificar.*
 
 ### Open Food Facts (Códigos de Barras)
 

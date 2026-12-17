@@ -79,41 +79,95 @@ public static class DataSeeder
         logger?.LogInformation("DataSeeder: {Count} ejercicios insertados exitosamente.", exercisesToInsert.Count);
     }
 
-    public static async Task SeedStretchingExercisesAsync(NexodusDbContext context, ILogger? logger = null)
+    public static async Task SeedStretchingExercisesAsync(NexodusDbContext context, string contentRootPath, ILogger? logger = null)
     {
-        var existingExternalIds = await context.Exercises
-            .Where(e => e.Category == "stretching")
-            .Select(e => e.ExternalId)
-            .ToListAsync();
-
-        var existingSet = new HashSet<string>(existingExternalIds, StringComparer.OrdinalIgnoreCase);
-
-        var stretchingCatalog = new List<Exercise>
+        var filePath = Path.Combine(contentRootPath, "BD", "Esquemas", "stretching-exercises.json");
+        if (!File.Exists(filePath))
         {
-            new() { ExternalId = "stretching/neck-side-stretch", Name = "Estiramiento Lateral de Cuello", BodyPart = "neck", Muscle = "neck", Equipment = "bodyweight", Category = "stretching", Instructions = "Inclina suavemente la cabeza hacia un hombro manteniendo el hombro opuesto relajado.\nRespira profundo y sostén sin forzar." },
-            new() { ExternalId = "stretching/cross-body-shoulder-stretch", Name = "Estiramiento de Hombro Cruzado", BodyPart = "shoulders", Muscle = "delts", Equipment = "bodyweight", Category = "stretching", Instructions = "Cruza un brazo por delante del pecho y presiona suavemente por encima del codo con la otra mano.\nMantén el hombro alejado de la oreja." },
-            new() { ExternalId = "stretching/chest-doorway-opener", Name = "Apertura de Pecho y Pectoral", BodyPart = "chest", Muscle = "pectorals", Equipment = "bodyweight", Category = "stretching", Instructions = "Apoya el antebrazo en una pared o marco a 90 grados y gira suavemente el torso hacia el lado contrario hasta sentir estiramiento en el pecho." },
-            new() { ExternalId = "stretching/childs-pose", Name = "Postura del Niño (Child's Pose)", BodyPart = "back", Muscle = "lats", Equipment = "bodyweight", Category = "stretching", Instructions = "Arrodíllate, lleva los glúteos hacia los talones y extiende los brazos al frente sobre el suelo.\nRelaja la frente hacia el piso y respira lento." },
-            new() { ExternalId = "stretching/cat-cow-mobility", Name = "Gato-Vaca (Movilidad Espinal)", BodyPart = "back", Muscle = "spine", Equipment = "bodyweight", Category = "stretching", Instructions = "En cuatro puntos, alterna lentamente entre arquear la espalda inhalando y redondearla exhalando." },
-            new() { ExternalId = "stretching/supine-spinal-twist", Name = "Torsión Espinal Supina", BodyPart = "back", Muscle = "spine", Equipment = "bodyweight", Category = "stretching", Instructions = "Acostado boca arriba, lleva una rodilla cruzada hacia el lado opuesto manteniendo ambos hombros cerca del suelo." },
-            new() { ExternalId = "stretching/kneeling-lat-stretch", Name = "Estiramiento de Dorsal en Rodillas", BodyPart = "back", Muscle = "lats", Equipment = "bodyweight", Category = "stretching", Instructions = "Con los brazos extendidos al frente apoyados en un banco o el piso, baja el pecho hacia el suelo manteniendo la espalda larga." },
-            new() { ExternalId = "stretching/pigeon-pose", Name = "Postura de la Paloma (Glúteo y Cadera)", BodyPart = "upper legs", Muscle = "glutes", Equipment = "bodyweight", Category = "stretching", Instructions = "Lleva una pierna flexionada al frente y extiende la otra hacia atrás.\nMantén las caderas niveladas e inclina el torso suavemente." },
-            new() { ExternalId = "stretching/kneeling-hip-flexor", Name = "Estiramiento de Flexor de Cadera", BodyPart = "upper legs", Muscle = "quads", Equipment = "bodyweight", Category = "stretching", Instructions = "En posición de zancada con una rodilla apoyada, contrae el glúteo trasero y desplaza la cadera hacia adelante sin arquear la zona lumbar." },
-            new() { ExternalId = "stretching/figure-four-glute", Name = "Estiramiento Figura 4 (Piriforme)", BodyPart = "upper legs", Muscle = "glutes", Equipment = "bodyweight", Category = "stretching", Instructions = "Acostado boca arriba, cruza un tobillo sobre la rodilla opuesta y acerca suavemente el muslo hacia el pecho." },
-            new() { ExternalId = "stretching/seated-butterfly", Name = "Mariposa Sentada (Aductores)", BodyPart = "upper legs", Muscle = "adductors", Equipment = "bodyweight", Category = "stretching", Instructions = "Siéntate juntando las plantas de los pies y deja caer las rodillas hacia los lados manteniendo la espalda erguida." },
-            new() { ExternalId = "stretching/seated-hamstring-stretch", Name = "Estiramiento de Isquiotibiales Sentado", BodyPart = "upper legs", Muscle = "hamstrings", Equipment = "bodyweight", Category = "stretching", Instructions = "Sentado con una pierna extendida, inclina el torso desde la cadera con espalda recta hacia el pie." },
-            new() { ExternalId = "stretching/standing-quad-stretch", Name = "Estiramiento de Cuádriceps de Pie", BodyPart = "upper legs", Muscle = "quads", Equipment = "bodyweight", Category = "stretching", Instructions = "De pie, sujeta el empeine detrás del glúteo manteniendo las rodillas juntas y la pelvis neutra." },
-            new() { ExternalId = "stretching/downward-dog", Name = "Perro Boca Abajo (Cadena Posterior)", BodyPart = "lower legs", Muscle = "calves", Equipment = "bodyweight", Category = "stretching", Instructions = "Eleva las caderas formando una V invertida, empuja los talones suavemente hacia el suelo y alarga la espalda." },
-            new() { ExternalId = "stretching/wall-calf-stretch", Name = "Estiramiento de Gemelos en Pared", BodyPart = "lower legs", Muscle = "calves", Equipment = "bodyweight", Category = "stretching", Instructions = "Apoya las manos en una pared, lleva una pierna atrás totalmente extendida y presiona el talón contra el suelo." },
-            new() { ExternalId = "stretching/wrist-flexor-stretch", Name = "Estiramiento de Muñecas y Antebrazos", BodyPart = "lower arms", Muscle = "forearms", Equipment = "bodyweight", Category = "stretching", Instructions = "Extiende un brazo al frente con la palma hacia arriba y tira suavemente de los dedos hacia abajo con la otra mano." }
-        };
+            filePath = Path.Combine(AppContext.BaseDirectory, "BD", "Esquemas", "stretching-exercises.json");
+        }
 
-        var toInsert = stretchingCatalog.Where(e => !existingSet.Contains(e.ExternalId)).ToList();
-        if (toInsert.Count == 0) return;
+        if (!File.Exists(filePath))
+        {
+            logger?.LogWarning("DataSeeder: stretching-exercises.json no encontrado en {Path}", filePath);
+            return;
+        }
 
-        await context.Exercises.AddRangeAsync(toInsert);
-        await context.SaveChangesAsync();
-        logger?.LogInformation("DataSeeder: {Count} ejercicios de estiramiento insertados exitosamente.", toInsert.Count);
+        var jsonData = await File.ReadAllTextAsync(filePath);
+        using var jsonDoc = JsonDocument.Parse(jsonData);
+        if (!jsonDoc.RootElement.TryGetProperty("exercises", out var exercisesArray) ||
+            exercisesArray.ValueKind != JsonValueKind.Array)
+        {
+            logger?.LogWarning("DataSeeder: stretching-exercises.json no contiene un arreglo 'exercises'.");
+            return;
+        }
+
+        var existingExercises = await context.Exercises
+            .Where(e => e.Category == "stretching")
+            .ToDictionaryAsync(e => e.ExternalId, e => e, StringComparer.OrdinalIgnoreCase);
+
+        var toInsert = new List<Exercise>();
+        var updatedCount = 0;
+
+        foreach (var exElem in exercisesArray.EnumerateArray())
+        {
+            var externalId = exElem.TryGetProperty("externalId", out var eid) ? eid.GetString() : null;
+            var name = exElem.TryGetProperty("name", out var nm) ? nm.GetString() : null;
+            if (string.IsNullOrWhiteSpace(externalId) || string.IsNullOrWhiteSpace(name))
+            {
+                continue;
+            }
+
+            var bodyPart = exElem.TryGetProperty("bodyPart", out var bp) ? bp.GetString() : "full body";
+            var muscle = exElem.TryGetProperty("muscle", out var mu) ? mu.GetString() : "spine";
+            var equipment = exElem.TryGetProperty("equipment", out var eq) ? eq.GetString() : "bodyweight";
+            var instructions = exElem.TryGetProperty("instructions", out var inst) ? inst.GetString() : null;
+            var gifS3Key = exElem.TryGetProperty("gifS3Key", out var gk) ? gk.GetString() : $"{externalId}.gif";
+            var thumbS3Key = exElem.TryGetProperty("thumbS3Key", out var tk) ? tk.GetString() : $"{externalId}.thumb.webp";
+
+            if (existingExercises.TryGetValue(externalId, out var existing))
+            {
+                bool changed = false;
+                if (existing.GifS3Key != gifS3Key) { existing.GifS3Key = gifS3Key; changed = true; }
+                if (existing.ThumbS3Key != thumbS3Key) { existing.ThumbS3Key = thumbS3Key; changed = true; }
+                if (string.IsNullOrWhiteSpace(existing.Instructions) && !string.IsNullOrWhiteSpace(instructions))
+                {
+                    existing.Instructions = instructions;
+                    changed = true;
+                }
+                if (changed) updatedCount++;
+            }
+            else
+            {
+                toInsert.Add(new Exercise
+                {
+                    Id = Guid.NewGuid(),
+                    ExternalId = externalId,
+                    Name = name,
+                    BodyPart = bodyPart,
+                    Muscle = muscle,
+                    Equipment = equipment,
+                    Category = "stretching",
+                    Instructions = instructions,
+                    GifS3Key = gifS3Key,
+                    ThumbS3Key = thumbS3Key
+                });
+            }
+        }
+
+        if (toInsert.Count > 0)
+        {
+            await context.Exercises.AddRangeAsync(toInsert);
+        }
+
+        if (toInsert.Count > 0 || updatedCount > 0)
+        {
+            await context.SaveChangesAsync();
+            logger?.LogInformation(
+                "DataSeeder: {Inserted} ejercicios de estiramiento insertados y {Updated} actualizados desde stretching-exercises.json.",
+                toInsert.Count,
+                updatedCount);
+        }
     }
 
     public static async Task SeedFoodCategoriesAsync(NexodusDbContext context, ILogger? logger = null)

@@ -1,9 +1,6 @@
 using System;
-using System.Collections.Generic;
-using System.Net;
 using System.Net.Http;
 using System.Text;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
@@ -32,13 +29,10 @@ public class GeminiVisionService(
         string? hint = null,
         CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(_options.ApiKey))
-        {
-            throw new ValidationException(
-                "La clave GEMINI_API_KEY no está configurada en las variables de entorno del servidor. " +
-                "Por favor, añade 'GEMINI_API_KEY' a tu archivo .env para utilizar Nexodus Lens."
-            );
-        }
+        GeminiApiHelper.EnsureApiKeyConfigured(
+            _options,
+            "La clave GEMINI_API_KEY no está configurada en las variables de entorno del servidor. " +
+            "Por favor, añade 'GEMINI_API_KEY' a tu archivo .env para utilizar Nexodus Lens.");
 
         if (string.IsNullOrWhiteSpace(base64Image))
         {
@@ -54,16 +48,6 @@ public class GeminiVisionService(
         }
 
         var determinedMimeType = string.IsNullOrWhiteSpace(mimeType) ? "image/jpeg" : mimeType.Trim();
-
-        var primaryModel = string.IsNullOrWhiteSpace(_options.Model) ? "gemini-3.5-flash-lite" : _options.Model.Trim();
-        var candidateModels = new List<string> { primaryModel };
-        foreach (var m in new[] { "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash" })
-        {
-            if (!candidateModels.Contains(m))
-            {
-                candidateModels.Add(m);
-            }
-        }
 
         var promptBuilder = new StringBuilder();
         promptBuilder.AppendLine("Eres Nexodus Lens, el analizador de visión computacional y nutrición deportiva de precisión de la plataforma Nexodus.");
@@ -96,125 +80,31 @@ public class GeminiVisionService(
         promptBuilder.AppendLine("  ]");
         promptBuilder.AppendLine("}");
 
-        var requestBody = new
+        var parts = new object[]
         {
-            contents = new[]
+            new { text = promptBuilder.ToString() },
+            new
             {
-                new
+                inlineData = new
                 {
-                    parts = new object[]
-                    {
-                        new { text = promptBuilder.ToString() },
-                        new
-                        {
-                            inline_data = new
-                            {
-                                mime_type = determinedMimeType,
-                                data = cleanBase64
-                            }
-                        }
-                    }
+                    mimeType = determinedMimeType,
+                    data = cleanBase64
                 }
-            },
-            generationConfig = new
-            {
-                response_mime_type = "application/json",
-                temperature = 0.2
             }
         };
 
-        var client = _httpClientFactory.CreateClient("GeminiVision");
-        var jsonPayload = JsonSerializer.Serialize(requestBody);
-
         try
         {
-            HttpResponseMessage? lastResponse = null;
-            string? lastResponseBody = null;
-            string? successfulResponseBody = null;
-
-            foreach (var candidateModel in candidateModels)
-            {
-                var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{candidateModel}:generateContent?key={_options.ApiKey}";
-                try
-                {
-                    using var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-                    var response = await client.PostAsync(endpoint, httpContent, cancellationToken);
-                    var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
-
-                    if (response.IsSuccessStatusCode)
-                    {
-                        successfulResponseBody = responseBody;
-                        _logger.LogInformation("Gemini Vision analizó exitosamente la imagen con el modelo '{Model}'.", candidateModel);
-                        break;
-                    }
-
-                    lastResponse = response;
-                    lastResponseBody = responseBody;
-
-                    _logger.LogWarning(
-                        "Gemini API devolvió HTTP {Status} con el modelo '{Model}'. Verificando siguiente modelo de respaldo...",
-                        response.StatusCode, candidateModel
-                    );
-
-                    // Si es sobrecarga temporal (503 Service Unavailable, 429 Too Many Requests, 5xx) o 404 de modelo retirado
-                    if (response.StatusCode == HttpStatusCode.ServiceUnavailable ||
-                        response.StatusCode == (HttpStatusCode)429 ||
-                        response.StatusCode == HttpStatusCode.NotFound ||
-                        (int)response.StatusCode >= 500)
-                    {
-                        await Task.Delay(350, cancellationToken);
-                        continue;
-                    }
-
-                    // En otros errores de petición como 400 o 401, no continuar
-                    break;
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    throw;
-                }
-                catch (Exception ex)
-                {
-                    _logger.LogWarning(ex, "Excepción de red al consultar Gemini API con modelo '{Model}'. Probando modelo de respaldo...", candidateModel);
-                    await Task.Delay(350, cancellationToken);
-                }
-            }
-
-            if (successfulResponseBody == null)
-            {
-                _logger.LogError("Todos los modelos candidatos de Gemini Vision fallaron. Última respuesta ({Status}): {Body}",
-                    lastResponse?.StatusCode, lastResponseBody);
-
-                if (lastResponse?.StatusCode == HttpStatusCode.ServiceUnavailable)
-                {
-                    throw new ValidationException(
-                        "Los servidores de Google Gemini están experimentando alta demanda momentáneamente. " +
-                        "Por favor vuelve a intentar en unos segundos."
-                    );
-                }
-
-                throw new ValidationException($"Error al comunicarse con Google Gemini API ({lastResponse?.StatusCode.ToString() ?? "Error"}). Verifica tu clave API o intenta más tarde.");
-            }
-
-            using var doc = JsonDocument.Parse(successfulResponseBody);
-            var root = doc.RootElement;
-
-            if (!root.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
-            {
-                throw new ValidationException("Google Gemini no generó ninguna respuesta para la imagen proporcionada.");
-            }
-
-            var firstCandidate = candidates[0];
-            var parts = firstCandidate.GetProperty("content").GetProperty("parts");
-            var textContent = parts[0].GetProperty("text").GetString();
-
-            if (string.IsNullOrWhiteSpace(textContent))
-            {
-                throw new ValidationException("Respuesta vacía recibida desde el modelo de visión.");
-            }
+            var jsonContent = await GeminiApiHelper.GenerateJsonContentAsync(
+                _httpClientFactory,
+                _options,
+                _logger,
+                parts,
+                "el análisis de imagen",
+                cancellationToken);
 
             return AiJsonSanitizer.Deserialize<FoodAnalysisResultDto>(
-                textContent,
+                jsonContent,
                 "No se pudo interpretar el resultado nutricional de la imagen.",
                 _logger);
         }
@@ -222,7 +112,7 @@ public class GeminiVisionService(
         {
             throw;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Unexpected error analyzing food image with Gemini.");
             throw new ValidationException("Ocurrió un error inesperado al analizar la imagen con Nexodus Lens.");

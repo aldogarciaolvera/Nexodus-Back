@@ -22,7 +22,13 @@ public class GenerateAiRoutineRequestDtoValidator : AbstractValidator<GenerateAi
             .WithMessage("El nombre de la rutina no puede superar los 100 caracteres.");
 
         RuleFor(x => x.DurationMinutes)
+            .InclusiveBetween(5, 60)
+            .When(x => string.Equals(x.RoutineType, "Stretching", StringComparison.OrdinalIgnoreCase))
+            .WithMessage("La duración de estiramiento debe estar entre 5 y 60 minutos.");
+
+        RuleFor(x => x.DurationMinutes)
             .InclusiveBetween(15, 180)
+            .When(x => !string.Equals(x.RoutineType, "Stretching", StringComparison.OrdinalIgnoreCase))
             .WithMessage("La duración objetivo debe estar entre 15 y 180 minutos.");
     }
 }
