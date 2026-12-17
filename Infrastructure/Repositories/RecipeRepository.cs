@@ -118,7 +118,38 @@ public class RecipeRepository(NexodusDbContext context) : IRecipeRepository
     public async Task<Recipe> UpdateAsync(Recipe recipe, CancellationToken cancellationToken = default)
     {
         recipe.UpdatedAt = DateTime.UtcNow;
-        _context.Recipes.Update(recipe);
+
+        foreach (var entry in _context.ChangeTracker.Entries<RecipeIngredient>().Where(e => e.Entity.RecipeId == recipe.Id))
+        {
+            if (entry.State == EntityState.Modified)
+            {
+                // Newly added ingredients with pre-generated GUIDs should remain Added, not Modified.
+            }
+        }
+
+        if (_context.Entry(recipe).State == EntityState.Detached)
+        {
+            _context.Recipes.Update(recipe);
+        }
+        else
+        {
+            foreach (var ing in recipe.Ingredients)
+            {
+                if (_context.Entry(ing).State == EntityState.Detached)
+                {
+                    _context.RecipeIngredients.Add(ing);
+                }
+            }
+
+            foreach (var step in recipe.Steps)
+            {
+                if (_context.Entry(step).State == EntityState.Detached)
+                {
+                    _context.RecipeSteps.Add(step);
+                }
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
         return recipe;
     }

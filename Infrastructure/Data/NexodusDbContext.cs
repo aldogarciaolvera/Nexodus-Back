@@ -9,6 +9,18 @@ public class NexodusDbContext : DbContext
     {
     }
 
+    private static DateTime ToUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
+
+    private sealed class UtcDateTimeConverter()
+        : Microsoft.EntityFrameworkCore.Storage.ValueConversion.ValueConverter<DateTime, DateTime>(
+            v => ToUtc(v),
+            v => DateTime.SpecifyKind(v, DateTimeKind.Utc));
+
     public DbSet<User> Users { get; set; } = null!;
     public DbSet<TodoList> TodoList { get; set; } = null!;
     public DbSet<Workout> Workouts { get; set; } = null!;
@@ -40,6 +52,12 @@ public class NexodusDbContext : DbContext
     public DbSet<HabitReminder> HabitReminders { get; set; } = null!;
     public DbSet<CardioSession> CardioSessions { get; set; } = null!;
     public DbSet<CardioSegment> CardioSegments { get; set; } = null!;
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        // Enforce UTC DateTime normalization for Npgsql timestamp with time zone compatibility.
+        configurationBuilder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -49,6 +67,21 @@ public class NexodusDbContext : DbContext
         {
             entity.HasIndex(e => e.Username).IsUnique();
             entity.HasIndex(e => e.Email).IsUnique();
+        });
+
+        modelBuilder.Entity<RefreshToken>(entity =>
+        {
+            entity.HasIndex(e => e.Token);
+        });
+
+        modelBuilder.Entity<Routine>(entity =>
+        {
+            entity.HasIndex(e => e.UserId);
+        });
+
+        modelBuilder.Entity<Note>(entity =>
+        {
+            entity.HasIndex(e => e.UserId);
         });
 
         modelBuilder.Entity<Category>(entity =>

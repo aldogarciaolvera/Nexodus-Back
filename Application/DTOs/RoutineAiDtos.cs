@@ -30,7 +30,8 @@ public record SwapAiExerciseRequestDto(
     string Goal = "Hypertrophy",
     string DifficultyLevel = "Intermedio",
     string? RoutineName = null,
-    string RoutineType = "Strength"
+    string RoutineType = "Strength",
+    string Reason = "NoEquipment" // "NoEquipment" | "Preference"
 );
 
 public record GeneratedAiRoutineResponseDto(

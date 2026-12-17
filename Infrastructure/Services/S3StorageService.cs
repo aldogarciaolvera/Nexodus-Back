@@ -18,17 +18,41 @@ public class S3StorageService(IAmazonS3 s3Client, IOptions<S3Options> options) :
 
     public Task<string> GetFileUrlAsync(string key)
     {
-        if (string.IsNullOrEmpty(key))
+        if (string.IsNullOrWhiteSpace(key) || string.IsNullOrWhiteSpace(_options.BucketName))
             return Task.FromResult(string.Empty);
+
+        var normalizedKey = key.Trim().Replace('\\', '/').TrimStart('/');
+        if (string.IsNullOrEmpty(normalizedKey) ||
+            normalizedKey.Contains("..", StringComparison.Ordinal) ||
+            HasControlChars(normalizedKey))
+        {
+            return Task.FromResult(string.Empty);
+        }
+
+        // Quantize expiration to 2-hour UTC windows so identical pre-signed URLs remain cache-friendly.
+        var now = DateTime.UtcNow;
+        var windowStart = new DateTime(now.Year, now.Month, now.Day, now.Hour - (now.Hour % 2), 0, 0, DateTimeKind.Utc);
+        var expires = windowStart.AddHours(4);
 
         var request = new GetPreSignedUrlRequest
         {
             BucketName = _options.BucketName,
-            Key = key,
-            Expires = DateTime.UtcNow.AddHours(2)
+            Key = normalizedKey,
+            Expires = expires
         };
 
         string url = _s3Client.GetPreSignedURL(request);
         return Task.FromResult(url);
+    }
+
+    private static bool HasControlChars(string value)
+    {
+        foreach (var ch in value)
+        {
+            if (char.IsControl(ch))
+                return true;
+        }
+
+        return false;
     }
 }

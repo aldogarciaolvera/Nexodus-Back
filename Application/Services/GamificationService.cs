@@ -28,7 +28,7 @@ public class GamificationService : IGamificationService
 
     public GamificationService(IUserGamificationRepository repository)
     {
-        _repository = repository;
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository));
     }
 
     public async Task<GamificationStatusDto> GetStatusAsync(Guid userId, CancellationToken cancellationToken = default)
@@ -45,6 +45,7 @@ public class GamificationService : IGamificationService
         var gamification = await GetOrCreateAsync(userId, cancellationToken);
         var now = DateTime.UtcNow;
         var today = now.Date;
+        var streakUpdatedToday = false;
 
         // 1. Streak evaluation
         if (gamification.LastActiveDate == null)
@@ -53,13 +54,14 @@ public class GamificationService : IGamificationService
             gamification.HighestStreak = 1;
             gamification.LastActiveDate = now;
             gamification.StreakGracePeriodExpiresAt = null;
+            streakUpdatedToday = true;
         }
         else
         {
             var lastDate = gamification.LastActiveDate.Value.Date;
             if (lastDate != today)
             {
-                var missedDays = (today - lastDate).Days - 1;
+                var missedDays = Math.Max(0, (today - lastDate).Days - 1);
                 var restDays = ParseRestDays(gamification.ScheduledRestDays);
 
                 bool allMissedWereRest = true;
@@ -101,6 +103,7 @@ public class GamificationService : IGamificationService
 
                 gamification.LastActiveDate = now;
                 gamification.StreakGracePeriodExpiresAt = null;
+                streakUpdatedToday = true;
             }
         }
 
@@ -118,8 +121,8 @@ public class GamificationService : IGamificationService
             gamification.Cyphers += 50;
         }
 
-        // Milestone streak Cyphers (every 7 days gives +20 Cyphers)
-        if (gamification.CurrentStreak > 0 && gamification.CurrentStreak % 7 == 0 && gamification.LastActiveDate?.Date == today)
+        // Milestone streak Cyphers (every 7 days gives +20 Cyphers once per milestone day)
+        if (streakUpdatedToday && gamification.CurrentStreak > 0 && gamification.CurrentStreak % 7 == 0)
         {
             gamification.Cyphers += 20;
         }
@@ -297,11 +300,16 @@ public class GamificationService : IGamificationService
             if (gamification.StreakFreezesAvailable > 0)
             {
                 gamification.StreakFreezesAvailable -= 1;
+                // Advance LastActiveDate to yesterday so repeated status reads do not drain remaining freezes.
+                gamification.LastActiveDate = today.AddDays(-1);
                 gamification.StreakGracePeriodExpiresAt = null;
+                gamification.UpdatedAt = now;
             }
             else
             {
                 gamification.CurrentStreak = 0;
+                gamification.StreakGracePeriodExpiresAt = null;
+                gamification.UpdatedAt = now;
             }
         }
     }

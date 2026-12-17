@@ -29,7 +29,7 @@ public class CardioAiService(
         GenerateAiCardioRequestDto request,
         CancellationToken cancellationToken = default)
     {
-        GeminiApiHelper.EnsureApiKeyConfigured(_options, "El servicio de IA no está configurado (GEMINI_API_KEY faltante).");
+        GeminiApiHelper.EnsureApiKeyConfigured(_options, _logger);
 
         var duration = Math.Clamp(request.DurationMinutes, 10, 120);
         var env = string.Equals(request.Environment, "Gym", StringComparison.OrdinalIgnoreCase) ? "Gym" : "Outdoor";

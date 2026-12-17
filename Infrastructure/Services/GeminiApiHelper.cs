@@ -29,6 +29,15 @@ public static class GeminiApiHelper
         "gemini-4-hydrogen"
     ];
 
+    public static void EnsureApiKeyConfigured(GeminiOptions options, ILogger? logger = null)
+    {
+        if (options is null || string.IsNullOrWhiteSpace(options.ApiKey))
+        {
+            logger?.LogError("Servicio de IA no disponible: falta configurar GEMINI_API_KEY en el servidor.");
+            throw new ValidationException("El servicio de IA no está disponible temporalmente por configuración del servidor.");
+        }
+    }
+
     /// <summary>
     /// Validates that <see cref="GeminiOptions.ApiKey"/> is present before issuing an API call.
     /// </summary>
@@ -137,8 +146,7 @@ public static class GeminiApiHelper
                         errorInfo.Message ?? responseBody);
 
                     throw new ValidationException(
-                        "La clave GEMINI_API_KEY configurada es inválida o no tiene acceso a Google Gemini API (Generative Language API). " +
-                        "Genera una clave válida en Google AI Studio, actualiza GEMINI_API_KEY en tu .env y reinicia el servidor.");
+                        "El servicio de IA no pudo autenticarse con el proveedor en este momento. Intenta más tarde.");
                 }
 
                 var hasMoreModels = i < candidateModels.Count - 1;
@@ -170,11 +178,7 @@ public static class GeminiApiHelper
                         "Por favor vuelve a intentar en unos segundos.");
                 }
 
-                var messageSuffix = !string.IsNullOrWhiteSpace(errorInfo.Message)
-                    ? $": {errorInfo.Message}"
-                    : string.Empty;
-
-                throw new ValidationException($"Error al comunicarse con Google Gemini API ({response.StatusCode}){messageSuffix}");
+                throw new ValidationException($"No se pudo completar {operationName} con el proveedor de IA ({(int)response.StatusCode}).");
             }
             catch (ValidationException)
             {

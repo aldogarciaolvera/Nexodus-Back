@@ -14,4 +14,5 @@ public interface IExerciseRepository
     Task<IEnumerable<Exercise>> GetAllAsync(int page = 1, int pageSize = 50, CancellationToken cancellationToken = default);
     Task<List<Exercise>> GetAllCatalogAsync(CancellationToken cancellationToken = default);
     Task<Exercise?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<HashSet<Guid>> GetExistingIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default);
 }

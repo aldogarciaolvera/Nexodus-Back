@@ -23,10 +23,12 @@ public class AuthService(
 
     public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken = default)
     {
-        request.Email = request.Email?.ToLowerInvariant() ?? string.Empty;
-        var existingUser = await _userRepository.GetByEmailAsync(request.Email, cancellationToken) 
+        request.Email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
+        request.Username = request.Username?.Trim() ?? string.Empty;
+
+        var existingUser = await _userRepository.GetByEmailAsync(request.Email, cancellationToken)
             ?? await _userRepository.GetByUsernameAsync(request.Username, cancellationToken);
-        
+
         if (existingUser != null)
         {
             throw new ConflictException("El usuario ya existe.");
@@ -37,7 +39,7 @@ public class AuthService(
             Username = request.Username,
             Email = request.Email,
             PasswordHash = _passwordHasher.Hash(request.Password),
-            PhoneNumber = request.PhoneNumber,
+            PhoneNumber = request.PhoneNumber?.Trim(),
             Role = "User",
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
@@ -50,9 +52,9 @@ public class AuthService(
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
-        request.Email = request.Email?.ToLowerInvariant() ?? string.Empty;
+        request.Email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
         var user = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
-        
+
         if (user == null || !_passwordHasher.Verify(request.Password, user.PasswordHash))
         {
             throw new UnauthorizedException("Correo o contraseña inválidos.");
@@ -63,19 +65,29 @@ public class AuthService(
 
     public async Task<AuthResponse> RefreshTokenAsync(RefreshTokenRequest request, CancellationToken cancellationToken = default)
     {
-        var refreshToken = await _userRepository.GetRefreshTokenAsync(request.RefreshToken, cancellationToken);
+        var hashedToken = _jwtProvider.HashRefreshToken(request.RefreshToken);
+        var refreshToken = await _userRepository.GetRefreshTokenAsync(hashedToken, cancellationToken);
 
-        if (refreshToken == null || refreshToken.Invalidated || refreshToken.Used || refreshToken.ExpiryDate < DateTime.UtcNow)
+        if (refreshToken == null || refreshToken.Invalidated || refreshToken.ExpiryDate < DateTime.UtcNow)
         {
             throw new UnauthorizedException("Refresh token inválido o revocado.");
         }
 
-        refreshToken.Used = true;
-        await _userRepository.UpdateRefreshTokenAsync(refreshToken, cancellationToken);
+        if (refreshToken.Used)
+        {
+            await _userRepository.RevokeAllUserRefreshTokensAsync(refreshToken.UserId, cancellationToken);
+            throw new UnauthorizedException("Refresh token ya utilizado. Por seguridad, se revocaron todas las sesiones activas.");
+        }
+
+        var marked = await _userRepository.TryMarkRefreshTokenUsedAsync(refreshToken.Id, cancellationToken);
+        if (!marked)
+        {
+            throw new UnauthorizedException("Refresh token inválido o revocado.");
+        }
 
         if (refreshToken.User == null)
         {
-             throw new UnauthorizedException("Usuario no encontrado.");
+            throw new UnauthorizedException("Usuario no encontrado.");
         }
 
         return await GenerateAuthResponseAsync(refreshToken.User, cancellationToken);
@@ -86,7 +98,8 @@ public class AuthService(
         if (string.IsNullOrWhiteSpace(refreshToken))
             return;
 
-        var token = await _userRepository.GetRefreshTokenAsync(refreshToken, cancellationToken);
+        var hashedToken = _jwtProvider.HashRefreshToken(refreshToken);
+        var token = await _userRepository.GetRefreshTokenAsync(hashedToken, cancellationToken);
         if (token != null)
         {
             token.Used = true;
@@ -97,15 +110,18 @@ public class AuthService(
 
     private async Task<AuthResponse> GenerateAuthResponseAsync(User user, CancellationToken cancellationToken)
     {
-        var token = _jwtProvider.GenerateToken(user);
-        var refreshToken = _jwtProvider.GenerateRefreshToken(user);
+        var jwtId = Guid.NewGuid().ToString();
+        var token = _jwtProvider.GenerateToken(user, jwtId);
+        var refreshToken = _jwtProvider.GenerateRefreshToken(user, jwtId);
+        var rawRefreshToken = refreshToken.Token;
+        refreshToken.Token = _jwtProvider.HashRefreshToken(rawRefreshToken);
 
         await _userRepository.AddRefreshTokenAsync(refreshToken, cancellationToken);
 
         return new AuthResponse
         {
             Token = token,
-            RefreshToken = refreshToken.Token,
+            RefreshToken = rawRefreshToken,
             Username = user.Username,
             Email = user.Email,
             PhoneNumber = user.PhoneNumber,

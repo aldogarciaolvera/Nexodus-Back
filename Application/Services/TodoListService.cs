@@ -26,7 +26,7 @@ public class TodoListService(ITodoListRepository repository) : ITodoListService
             Urgent = request.Urgent,
             NotificationsEnabled = request.NotificationsEnabled,
             NotificationTime = request.NotificationTime,
-            DueDate = request.DueDate,
+            DueDate = request.DueDate.HasValue ? EnsureUtc(request.DueDate.Value) : null,
             IsHabit = request.IsHabit,
             Frequency = request.Frequency,
             CustomDays = request.CustomDays,
@@ -87,7 +87,7 @@ public class TodoListService(ITodoListRepository repository) : ITodoListService
         todo.NotificationsEnabled = request.NotificationsEnabled;
         todo.NotificationTime = request.NotificationTime;
         todo.IsCompleted = request.IsCompleted;
-        todo.DueDate = request.DueDate;
+        todo.DueDate = request.DueDate.HasValue ? EnsureUtc(request.DueDate.Value) : null;
         todo.IsHabit = request.IsHabit;
         todo.Frequency = request.Frequency;
         todo.CustomDays = request.CustomDays;
@@ -125,8 +125,17 @@ public class TodoListService(ITodoListRepository repository) : ITodoListService
                 throw new ConflictException("Este hábito ya fue completado hoy.");
             }
 
-            // Contador histórico de veces completadas
-            todo.CurrentStreak += 1;
+            // Reset streak if a Daily habit missed yesterday before today's completion.
+            if (string.Equals(todo.Frequency, "Daily", StringComparison.OrdinalIgnoreCase) &&
+                todo.LastCompletedAt.HasValue &&
+                todo.LastCompletedAt.Value.Date < now.Date.AddDays(-1))
+            {
+                todo.CurrentStreak = 1;
+            }
+            else
+            {
+                todo.CurrentStreak += 1;
+            }
 
             if (todo.CurrentStreak > todo.HighestStreak)
             {
@@ -186,6 +195,13 @@ public class TodoListService(ITodoListRepository repository) : ITodoListService
         await _repository.UpdateAsync(todo, cancellationToken);
         return MapToDto(todo);
     }
+
+    private static DateTime EnsureUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 
     private static TodoListDto MapToDto(TodoList todo)
     {

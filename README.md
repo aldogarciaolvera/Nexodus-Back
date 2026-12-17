@@ -16,10 +16,10 @@ Backend API for Nexodus, a personal management application (Diet, Finance, TodoL
 ## Arquitectura
 
 El proyecto sigue estrictamente los principios de **Clean Architecture**:
-*   `Core/`: Entidades de dominio, Excepciones controladas del catálogo (`ValidationException`, `NotFoundException`, `ConflictException`, `UnauthorizedException`) e Interfaces de repositorio con soporte de `CancellationToken`. Cero dependencias externas.
+*   `Core/`: Entidades de dominio, Excepciones controladas del catálogo (`ValidationException`, `NotFoundException`, `ConflictException`, `UnauthorizedException`, `ForbiddenException`) e Interfaces de repositorio con soporte de `CancellationToken`. Cero dependencias externas.
 *   `Application/`: DTOs organizados por módulo, Casos de Uso (Servicios con interfaces e inyección de dependencias `I...Service`) y Validadores FluentValidation para cada payload.
-*   `Infrastructure/`: Repositorios EF Core, Contexto de Base de Datos (`NexodusDbContext`), Servicios de almacenamiento (`S3StorageService`), Opciones de configuración fuertemente tipadas (`JwtOptions`, `S3Options`), Servicios de IA y Seguridad.
-*   `API/`: Minimal APIs delgadas con metadatos OpenAPI (`.WithName()`, `.WithSummary()`, `.Produces<T>()`), Filtros de endpoint (`ValidationFilter<T>`), Extensiones de `ClaimsPrincipal` y Middleware de Excepciones Globales (`GlobalExceptionHandler`).
+*   `Infrastructure/`: Repositorios EF Core, Contexto de Base de Datos (`NexodusDbContext` con normalización automática de fechas UTC), Servicios de almacenamiento (`S3StorageService`), Opciones de configuración fuertemente tipadas (`JwtOptions`, `S3Options`, `OpenFoodFactsOptions`), Servicios de IA y Seguridad.
+*   `API/`: Minimal APIs delgadas con metadatos OpenAPI (`.WithName()`, `.WithSummary()`, `.Produces<T>()`) y esquema de seguridad Bearer JWT en OpenAPI, Filtros de endpoint (`ValidationFilter<T>`), Extensiones de `ClaimsPrincipal` y Middleware de Excepciones Globales (`GlobalExceptionHandler`).
 
 ## Características Implementadas
 
@@ -27,15 +27,15 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
 *   **Propagación de Cancelación (CancellationToken):** Todos los endpoints y repositorios aceptan y reenvían `CancellationToken`, abortando inmediatamente las consultas a la base de datos si el cliente cancela o desconecta la conexión.
 *   **Autenticación y Seguridad:** 
     *   Registro y Login con validación automática y contraseñas robustas.
-    *   Generación de JWT y Refresh Tokens criptográficamente seguros.
+    *   Generación de JWT (`jti` vinculado a sesión) y Refresh Tokens criptográficamente seguros almacenados con hash SHA-256, rotación atómica y revocación automática por detección de reuso.
     *   Cierre de sesión y revocación explícita de tokens (`POST /api/auth/logout`).
-    *   Protección contra ataques de fuerza bruta y abuso mediante **Rate Limiting** nativo de ASP.NET Core (`AuthPolicy` y `AiPolicy`).
+    *   Protección contra ataques de fuerza bruta y abuso mediante **Rate Limiting** nativo de ASP.NET Core (`AuthPolicy`, `AiPolicy` por usuario autenticado/IP, `ExternalApiPolicy` y `BulkPolicy`) junto con soporte seguro de `UseForwardedHeaders` detrás de proxies inversos.
     *   Políticas **CORS** seguras con lista blanca de orígenes permitidos configurable (`ALLOWED_ORIGINS`).
     *   Cabeceras de endurecimiento HTTP automáticas (`HSTS`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`).
     *   Protección contra inyección de prompts en IA mediante delimitación semántica estricta (`<user_data>`, `<user_preferences>`).
     *   Hasheo de contraseñas utilizando BCrypt con sal automática.
-    *   Opciones fuertemente tipadas validadas (`JwtOptions`, `S3Options`).
-*   **Manejo Global de Excepciones y ProblemDetails:** Middleware interceptor (`GlobalExceptionHandler`) que captura excepciones controladas de dominio y errores imprevistos, transformándolos en respuestas estandarizadas **RFC 7807 / RFC 9457 ProblemDetails** e integrando logging estructurado con `ILogger`. Nunca expone excepciones genéricas ni trazas de pila al cliente.
+    *   Opciones fuertemente tipadas y validadas al iniciar (`ValidateDataAnnotations().ValidateOnStart()` en `JwtOptions`, `S3Options` y `OpenFoodFactsOptions`, además de longitud mínima de clave JWT de 32 bytes).
+*   **Manejo Global de Excepciones y ProblemDetails:** Middleware interceptor (`GlobalExceptionHandler`) que captura excepciones controladas de dominio (incluyendo `403 Forbidden` mediante `ForbiddenException`) y errores imprevistos, transformándolos en respuestas estandarizadas **RFC 7807 / RFC 9457 ProblemDetails** (`application/problem+json`) e integrando logging estructurado con `ILogger`. Nunca expone excepciones genéricas, secretos internos ni trazas de pila al cliente.
 *   **Validación Transparente y Uniforme:** Integración de `ValidationFilter<T>` en cada endpoint POST/PUT/PATCH para ejecutar validaciones FluentValidation antes de invocar la lógica de negocio.
 *   **Módulo de Finanzas (CRUD Completo):** Endpoints para transacciones y balance mensual. Compatible con tipos bilingües (`Income`/`Expense` e `Ingreso`/`Gasto`; `Tarjeta`/`Card` y `Efectivo`/`Cash`).
 *   **Módulo de Categorías (CRUD):** Categorías personalizadas por usuario para transacciones financieras.
@@ -51,13 +51,13 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
 *   **Módulo de Notas y Checklist:** Diario personal y notas con soporte para listas de verificación dinámicas.
 *   **Módulo de Ejercicios y Rutinas:** Catálogo paginado de más de 1,300 ejercicios con generación concurrente y optimizada de URLs pre-firmadas en S3, diseño de rutinas personalizadas (con indicador de origen `IsAiGenerated` para distinguir rutinas manuales vs. IA) y bitácora de entrenamientos.
 *   **Generador de Rutinas con IA (`POST /api/routines/ai/generate` y `POST /api/routines/ai/swap-exercise`):** Servicio `RoutineAiService` impulsado por Google Gemini con `AiPolicy` rate limiting, filtrado por equipamiento disponible y exclusión de máquinas específicas (`ExcludedExerciseIds`), reemplazo individual de ejercicios equivalentes, ejercicios de calentamiento específicos (`WarmupMinutes`, `WarmupExercisesJson`), cardio opcional en rutina, integración automática con recuperación muscular (`IWorkoutSessionService`) y validación estricta contra el catálogo real de `Exercises`.
-*   **Estiramientos y Plantillas de Solo Lectura (`GET /api/routines/stretching/templates`, `POST /api/routines/stretching/templates/{key}/clone`):** Seeder idempotente de 16 ejercicios de estiramiento (`DataSeeder.SeedStretchingExercisesAsync`) con la misma estructura de `Exercise` y 4 plantillas pre-estructuradas clonables como copias editables.
+*   **Estiramientos y Plantillas de Solo Lectura (`GET /api/routines/stretching/templates`, `POST /api/routines/stretching/templates/{key}/clone`):** Seeder idempotente de 162 ejercicios de estiramiento (`DataSeeder.SeedStretchingExercisesAsync`) con la misma estructura de `Exercise` y 25 plantillas pre-estructuradas clonables como copias editables.
 *   **Módulo Exclusivo de Cardio (`/api/cardio/sessions`, `POST /api/cardio/ai/generate`):** Entidades `CardioSession` y `CardioSegment` para sesiones al aire libre o en gym con estados en vivo, modo Manual o GPS y generador de intervalos con IA (`CardioAiService`). Opcional y desacoplado de la racha de pesas.
 *   **Presupuesto de Comidas sincronizado con Finanzas (`GET /api/diet/budget-summary`):** Configuración de monto, periodicidad (`Weekly`, `Biweekly`, `Monthly`) y categoría de Finanzas vinculada en `DietTarget`, integrado con `RecipeAiService` (`MaxBudgetPerMeal`) para adaptar recetas económicas.
 *   **Módulo Avanzado de Sesiones de Entrenamiento (Gym / Workout Sessions):** 
     *   Sesiones en vivo en tiempo real con persistencia y reconexión transparente.
     *   Registro granular serie por serie (`Normal`, `Warmup`, `DropSet`, `Failure`, `Timed`).
-    *   Cálculo automático de 1RM estimado (fórmula Brzycki).
+    *   Cálculo automático de 1RM estimado (fórmula de Epley).
     *   Soporte para métricas RPE (Rating of Perceived Exertion) y duración en segundos.
     *   Motor de fatiga y recuperación muscular acumulativa por grupo muscular (pecho, espalda, hombros, piernas, brazos, core) basado en decaimiento exponencial en 48-72h.
     *   Cálculo automático de récords personales por ejercicio (Max Weight, Max Reps, Max 1RM, Max Volume).
@@ -396,7 +396,7 @@ Los servicios de IA (`RoutineAiService`, `CardioAiService`, `RecipeAiService` y 
      GEMINI_API_KEY=AIzaSyTuClaveDeApiAqui
      GEMINI_MODEL=gemini-3.5-flash-lite
      ```
-   *Nota: La capa gratuita de Google AI Studio ofrece peticiones sin costo. Si la variable falta o Google rechaza la clave (`API_KEY_INVALID`), el endpoint retornará una respuesta ProblemDetails explicativa indicando qué verificar.*
+   *Nota: La capa gratuita de Google AI Studio ofrece peticiones sin costo. Si la variable falta o el proveedor rechaza la clave, el endpoint registrará el detalle internamente y retornará una respuesta ProblemDetails controlada sin exponer detalles sensibles.*
 
 ### Open Food Facts (Códigos de Barras)
 
@@ -416,9 +416,14 @@ La integración con **Open Food Facts** no requiere ninguna API key ni registro 
     ```
     Accede a la documentación OpenAPI (Scalar) navegando a la raíz (`/`) de tu servidor local.
 
+4.  **Pruebas Unitarias:**
+    ```bash
+    dotnet test Nexodus-Back.Tests/Nexodus-Back.Tests.csproj
+    ```
+
 ## Docker
 
-El proyecto incluye un `Dockerfile` optimizado y un `.dockerignore` para construir la imagen eficientemente utilizando un build multietapa (SDK 10.0 y ASP.NET 10.0 runtime).
+El proyecto incluye un `Dockerfile` endurecido (usuario no-root `$APP_UID`, `HEALTHCHECK` HTTP en `/health` puerto `8002`, publish `--no-restore /p:UseAppHost=false`) y un `.dockerignore` ajustado para excluir archivos sensibles y artefactos innecesarios en el build multietapa (SDK 10.0 y ASP.NET 10.0 runtime).
 
 
 ---

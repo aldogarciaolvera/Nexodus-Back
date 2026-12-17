@@ -26,9 +26,16 @@ public class OpenFoodFactsService(
             return null;
 
         var cleanBarcode = barcode.Trim();
-        if (!System.Text.RegularExpressions.Regex.IsMatch(cleanBarcode, @"^[0-9A-Za-z-]{4,32}$"))
+        if (!System.Text.RegularExpressions.Regex.IsMatch(cleanBarcode, @"^[0-9A-Za-z-]{4,32}$", System.Text.RegularExpressions.RegexOptions.None, TimeSpan.FromMilliseconds(100)))
         {
             _logger.LogWarning("Código de barras con formato inválido o potencialmente malicioso descartado: '{Barcode}'", cleanBarcode);
+            return null;
+        }
+
+        if (!Uri.TryCreate(_options.BaseUrl, UriKind.Absolute, out var baseUri) ||
+            (baseUri.Scheme != Uri.UriSchemeHttp && baseUri.Scheme != Uri.UriSchemeHttps))
+        {
+            _logger.LogError("Configuración inválida de OpenFoodFacts:BaseUrl ({BaseUrl}).", _options.BaseUrl);
             return null;
         }
 
@@ -38,21 +45,27 @@ public class OpenFoodFactsService(
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, requestUrl);
-            request.Headers.Add("User-Agent", _options.UserAgent);
+            if (!string.IsNullOrWhiteSpace(_options.UserAgent))
+            {
+                request.Headers.TryAddWithoutValidation("User-Agent", _options.UserAgent);
+            }
 
-            var response = await client.SendAsync(request, cancellationToken);
+            using var response = await client.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
             {
                 _logger.LogWarning("Open Food Facts returned HTTP {StatusCode} for barcode '{Barcode}'.", response.StatusCode, cleanBarcode);
                 return null;
             }
 
-            var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken);
+            await using var contentStream = await response.Content.ReadAsStreamAsync(cancellationToken);
             using var doc = await JsonDocument.ParseAsync(contentStream, cancellationToken: cancellationToken);
             var root = doc.RootElement;
 
             // Open Food Facts returns status == 1 when product exists
-            if (!root.TryGetProperty("status", out var statusProp) || statusProp.GetInt32() != 1)
+            if (!root.TryGetProperty("status", out var statusProp) ||
+                statusProp.ValueKind != JsonValueKind.Number ||
+                !statusProp.TryGetInt32(out var status) ||
+                status != 1)
             {
                 return null;
             }
@@ -149,7 +162,7 @@ public class OpenFoodFactsService(
                 CreatedAt = DateTime.UtcNow
             };
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogError(ex, "Error fetching barcode '{Barcode}' from Open Food Facts API.", cleanBarcode);
             return null;
@@ -164,7 +177,8 @@ public class OpenFoodFactsService(
             {
                 if (prop.ValueKind == JsonValueKind.Number && prop.TryGetDouble(out var num))
                     return num;
-                if (prop.ValueKind == JsonValueKind.String && double.TryParse(prop.GetString(), out var parsed))
+                if (prop.ValueKind == JsonValueKind.String &&
+                    double.TryParse(prop.GetString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed))
                     return parsed;
             }
         }

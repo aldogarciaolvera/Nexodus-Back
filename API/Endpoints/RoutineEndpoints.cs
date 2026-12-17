@@ -100,10 +100,12 @@ public static class RoutineEndpoints
             var result = await routineAiService.SwapExerciseAsync(userId, dto, cancellationToken);
             return Results.Ok(result);
         })
+        .AddEndpointFilter<ValidationFilter<SwapAiExerciseRequestDto>>()
         .RequireRateLimiting("AiPolicy")
         .WithName("SwapAiRoutineExercise")
         .WithSummary("Reemplaza un ejercicio específico de una rutina generada por IA por un equivalente real de la BD")
         .Produces<GeneratedAiRoutineExerciseDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesValidationProblem(StatusCodes.Status400BadRequest);
 
         group.MapPut("/{id:guid}", async (Guid id, CreateRoutineDto dto, ClaimsPrincipal user, IRoutineService routineService, CancellationToken cancellationToken) =>

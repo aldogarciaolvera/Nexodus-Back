@@ -28,15 +28,7 @@ public class UserService(IUserRepository userRepository) : IUserService
             throw new NotFoundException("Usuario no encontrado.");
         }
 
-        return new UserResponse
-        {
-            Username = user.Username,
-            Email = user.Email,
-            PhoneNumber = user.PhoneNumber,
-            Weight = user.Weight,
-            Height = user.Height,
-            Dieta = user.Dieta
-        };
+        return MapToResponse(user);
     }
 
     public async Task<UserResponse> UpdateUserAsync(string userId, UpdateUserRequest request, CancellationToken cancellationToken = default)
@@ -52,27 +44,30 @@ public class UserService(IUserRepository userRepository) : IUserService
             throw new NotFoundException("Usuario no encontrado.");
         }
 
-        if (user.Email != request.Email)
+        var normalizedEmail = request.Email.Trim().ToLowerInvariant();
+        var trimmedUsername = request.Username.Trim();
+
+        if (!string.Equals(user.Email, normalizedEmail, StringComparison.OrdinalIgnoreCase))
         {
-            var existingEmail = await _userRepository.GetByEmailAsync(request.Email, cancellationToken);
-            if (existingEmail != null)
+            var existingEmail = await _userRepository.GetByEmailAsync(normalizedEmail, cancellationToken);
+            if (existingEmail != null && existingEmail.Id != user.Id)
             {
                 throw new ConflictException("El correo ya está registrado.");
             }
         }
 
-        if (user.Username != request.Username)
+        if (!string.Equals(user.Username, trimmedUsername, StringComparison.Ordinal))
         {
-            var existingUsername = await _userRepository.GetByUsernameAsync(request.Username, cancellationToken);
-            if (existingUsername != null)
+            var existingUsername = await _userRepository.GetByUsernameAsync(trimmedUsername, cancellationToken);
+            if (existingUsername != null && existingUsername.Id != user.Id)
             {
                 throw new ConflictException("El nombre de usuario ya está en uso.");
             }
         }
 
-        user.Username = request.Username;
-        user.Email = request.Email;
-        user.PhoneNumber = request.PhoneNumber;
+        user.Username = trimmedUsername;
+        user.Email = normalizedEmail;
+        user.PhoneNumber = request.PhoneNumber?.Trim();
         user.Weight = request.Weight;
         user.Height = request.Height;
         if (request.Dieta.HasValue)
@@ -83,14 +78,16 @@ public class UserService(IUserRepository userRepository) : IUserService
 
         await _userRepository.UpdateAsync(user, cancellationToken);
 
-        return new UserResponse
-        {
-            Username = user.Username,
-            Email = user.Email,
-            PhoneNumber = user.PhoneNumber,
-            Weight = user.Weight,
-            Height = user.Height,
-            Dieta = user.Dieta
-        };
+        return MapToResponse(user);
     }
+
+    private static UserResponse MapToResponse(Core.Entities.User user) => new()
+    {
+        Username = user.Username,
+        Email = user.Email,
+        PhoneNumber = user.PhoneNumber,
+        Weight = user.Weight,
+        Height = user.Height,
+        Dieta = user.Dieta
+    };
 }

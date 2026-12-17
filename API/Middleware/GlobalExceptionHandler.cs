@@ -29,9 +29,10 @@ public class GlobalExceptionHandler(
         var (statusCode, title) = exception switch
         {
             ValidationException => (StatusCodes.Status400BadRequest, "Bad Request"),
+            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
+            ForbiddenException => (StatusCodes.Status403Forbidden, "Forbidden"),
             NotFoundException => (StatusCodes.Status404NotFound, "Not Found"),
             ConflictException => (StatusCodes.Status409Conflict, "Conflict"),
-            UnauthorizedException => (StatusCodes.Status401Unauthorized, "Unauthorized"),
             _ => (StatusCodes.Status500InternalServerError, "Internal Server Error")
         };
 
@@ -45,7 +46,6 @@ public class GlobalExceptionHandler(
         }
 
         httpContext.Response.StatusCode = statusCode;
-        httpContext.Response.ContentType = "application/problem+json";
 
         if (exception is ValidationException validationEx)
         {
@@ -57,7 +57,11 @@ public class GlobalExceptionHandler(
                 Instance = httpContext.Request.Path
             };
 
-            await httpContext.Response.WriteAsJsonAsync(validationProblem, cancellationToken);
+            await httpContext.Response.WriteAsJsonAsync(
+                validationProblem,
+                options: null,
+                contentType: "application/problem+json",
+                cancellationToken: cancellationToken);
             return true;
         }
 
@@ -71,7 +75,11 @@ public class GlobalExceptionHandler(
             Instance = httpContext.Request.Path
         };
 
-        await httpContext.Response.WriteAsJsonAsync(problemDetails, cancellationToken);
+        await httpContext.Response.WriteAsJsonAsync(
+            problemDetails,
+            options: null,
+            contentType: "application/problem+json",
+            cancellationToken: cancellationToken);
         return true;
     }
 }

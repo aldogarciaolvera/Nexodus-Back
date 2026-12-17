@@ -34,31 +34,37 @@ public class PantryService(
         if (string.IsNullOrWhiteSpace(dto.Name))
             throw new ValidationException("El nombre del ingrediente es obligatorio.");
 
-        var user = await _userRepo.GetByIdAsync(userId)
+        _ = await _userRepo.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundException("Usuario no encontrado.");
 
         Food? food = null;
         if (dto.FoodId.HasValue)
         {
-            food = await _foodRepo.GetByIdAsync(dto.FoodId.Value, cancellationToken);
+            food = await _foodRepo.GetByIdAsync(dto.FoodId.Value, cancellationToken)
+                ?? throw new NotFoundException($"Alimento con ID '{dto.FoodId.Value}' no encontrado.");
+
+            if (food.IsCustom && food.UserId.HasValue && food.UserId.Value != userId)
+            {
+                throw new ForbiddenException("No tienes permisos para acceder a este alimento personalizado.");
+            }
         }
 
         var item = new PantryItem
         {
             Id = Guid.NewGuid(),
             UserId = userId,
-            FoodId = dto.FoodId,
-            Food = food,
+            FoodId = food?.Id,
             Name = dto.Name.Trim(),
             Quantity = Math.Max(0, dto.Quantity),
             Unit = string.IsNullOrWhiteSpace(dto.Unit) ? "g" : dto.Unit.Trim(),
             Category = string.IsNullOrWhiteSpace(dto.Category) ? "Other" : dto.Category.Trim(),
-            ExpirationDate = dto.ExpirationDate,
+            ExpirationDate = NormalizeUtc(dto.ExpirationDate),
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
 
         var created = await _pantryRepo.CreateAsync(item, cancellationToken);
+        created.Food = food;
         return MapToDto(created);
     }
 
@@ -68,13 +74,13 @@ public class PantryService(
             ?? throw new NotFoundException($"Elemento de despensa '{id}' no encontrado.");
 
         if (item.UserId != userId)
-            throw new UnauthorizedException("No tienes permisos para modificar este elemento.");
+            throw new ForbiddenException("No tienes permisos para modificar este elemento.");
 
         if (!string.IsNullOrWhiteSpace(dto.Name)) item.Name = dto.Name.Trim();
         if (dto.Quantity.HasValue) item.Quantity = Math.Max(0, dto.Quantity.Value);
         if (!string.IsNullOrWhiteSpace(dto.Unit)) item.Unit = dto.Unit.Trim();
         if (!string.IsNullOrWhiteSpace(dto.Category)) item.Category = dto.Category.Trim();
-        if (dto.ExpirationDate.HasValue) item.ExpirationDate = dto.ExpirationDate.Value;
+        if (dto.ExpirationDate.HasValue) item.ExpirationDate = NormalizeUtc(dto.ExpirationDate);
 
         var updated = await _pantryRepo.UpdateAsync(item, cancellationToken);
         return MapToDto(updated);
@@ -86,9 +92,20 @@ public class PantryService(
             ?? throw new NotFoundException($"Elemento de despensa '{id}' no encontrado.");
 
         if (item.UserId != userId)
-            throw new UnauthorizedException("No tienes permisos para eliminar este elemento.");
+            throw new ForbiddenException("No tienes permisos para eliminar este elemento.");
 
         await _pantryRepo.DeleteAsync(item, cancellationToken);
+    }
+
+    private static DateTime? NormalizeUtc(DateTime? value)
+    {
+        if (!value.HasValue) return null;
+        return value.Value.Kind switch
+        {
+            DateTimeKind.Utc => value.Value,
+            DateTimeKind.Local => value.Value.ToUniversalTime(),
+            _ => DateTime.SpecifyKind(value.Value, DateTimeKind.Utc)
+        };
     }
 
     public async Task<List<PantryItemDto>> BulkAddItemsAsync(Guid userId, List<CreatePantryItemDto> dtos, CancellationToken cancellationToken = default)

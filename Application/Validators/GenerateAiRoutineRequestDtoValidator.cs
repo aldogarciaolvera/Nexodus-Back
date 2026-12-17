@@ -30,5 +30,59 @@ public class GenerateAiRoutineRequestDtoValidator : AbstractValidator<GenerateAi
             .InclusiveBetween(15, 180)
             .When(x => !string.Equals(x.RoutineType, "Stretching", StringComparison.OrdinalIgnoreCase))
             .WithMessage("La duración objetivo debe estar entre 15 y 180 minutos.");
+
+        RuleFor(x => x.Goal)
+            .MaximumLength(50).WithMessage("El objetivo no puede exceder 50 caracteres.");
+
+        RuleFor(x => x.DifficultyLevel)
+            .MaximumLength(50).WithMessage("El nivel de dificultad no puede exceder 50 caracteres.");
+
+        RuleFor(x => x.RoutineType)
+            .MaximumLength(32).WithMessage("El tipo de rutina no puede exceder 32 caracteres.");
+
+        RuleFor(x => x.CardioType)
+            .MaximumLength(100).When(x => !string.IsNullOrEmpty(x.CardioType))
+            .WithMessage("El tipo de cardio no puede exceder 100 caracteres.");
+
+        RuleFor(x => x.UserWeightKg)
+            .InclusiveBetween(20, 300).When(x => x.UserWeightKg.HasValue)
+            .WithMessage("El peso debe estar entre 20 y 300 kg.");
+
+        RuleFor(x => x.UserHeightM)
+            .InclusiveBetween(1.0, 2.5).When(x => x.UserHeightM.HasValue)
+            .WithMessage("La estatura debe estar entre 1.0 y 2.5 m.");
+
+        RuleFor(x => x.WarmupMinutes)
+            .InclusiveBetween(1, 60).When(x => x.WarmupMinutes.HasValue)
+            .WithMessage("El calentamiento debe estar entre 1 y 60 minutos.");
+
+        RuleFor(x => x.CardioMinutes)
+            .InclusiveBetween(1, 120).When(x => x.CardioMinutes.HasValue)
+            .WithMessage("Los minutos de cardio deben estar entre 1 y 120.");
+    }
+}
+
+/// <summary>
+/// Validator for swapping an exercise in an AI-generated routine.
+/// </summary>
+public class SwapAiExerciseRequestDtoValidator : AbstractValidator<SwapAiExerciseRequestDto>
+{
+    public SwapAiExerciseRequestDtoValidator()
+    {
+        RuleFor(x => x.ExerciseIdToReplace)
+            .NotEmpty().WithMessage("El ID del ejercicio a reemplazar es obligatorio.");
+
+        RuleFor(x => x.CurrentRoutineExerciseIds)
+            .NotNull().WithMessage("La lista de ejercicios actuales es obligatoria.");
+
+        RuleFor(x => x.Goal)
+            .MaximumLength(50).WithMessage("El objetivo no puede exceder 50 caracteres.");
+
+        RuleFor(x => x.DifficultyLevel)
+            .MaximumLength(50).WithMessage("El nivel de dificultad no puede exceder 50 caracteres.");
+
+        RuleFor(x => x.RoutineName)
+            .MaximumLength(100).When(x => !string.IsNullOrEmpty(x.RoutineName))
+            .WithMessage("El nombre de la rutina no puede exceder 100 caracteres.");
     }
 }

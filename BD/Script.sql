@@ -22,6 +22,8 @@ CREATE TABLE "RefreshTokens" (
     "Invalidated" BOOLEAN NOT NULL DEFAULT FALSE,
     "UserId" UUID NOT NULL REFERENCES "Users"("Id") ON DELETE CASCADE
 );
+CREATE INDEX "IX_RefreshTokens_UserId" ON "RefreshTokens"("UserId");
+CREATE INDEX "IX_RefreshTokens_Token" ON "RefreshTokens"("Token");
 
 CREATE TABLE TodoList (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -44,6 +46,7 @@ CREATE TABLE TodoList (
     CreatedAt TIMESTAMPTZ DEFAULT NOW(),
     UpdatedAt TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_TodoList_UserId" ON TodoList(UserId);
 
 CREATE TABLE Workouts (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -55,6 +58,7 @@ CREATE TABLE Workouts (
     CreatedAt TIMESTAMPTZ DEFAULT NOW(),
     UpdatedAt TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_Workouts_UserId" ON Workouts(UserId);
 
 CREATE TABLE Diet (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -65,6 +69,7 @@ CREATE TABLE Diet (
     CreatedAt TIMESTAMPTZ DEFAULT NOW(),
     UpdatedAt TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_Diet_UserId" ON Diet(UserId);
 
 CREATE TABLE Categories (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -91,6 +96,8 @@ CREATE TABLE Finances (
     CreatedAt TIMESTAMPTZ DEFAULT NOW(),
     UpdatedAt TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_Finances_CategoryId" ON Finances(CategoryId);
+CREATE INDEX "IX_Finances_UserId" ON Finances(UserId);
 
 CREATE TABLE Notes (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -101,6 +108,7 @@ CREATE TABLE Notes (
     CreatedAt TIMESTAMPTZ DEFAULT NOW(),
     UpdatedAt TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_Notes_UserId" ON Notes(UserId);
 
 CREATE TABLE ChecklistItems (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -108,6 +116,7 @@ CREATE TABLE ChecklistItems (
     Text TEXT NOT NULL,
     IsCompleted BOOLEAN DEFAULT FALSE
 );
+CREATE INDEX "IX_ChecklistItems_NoteId" ON ChecklistItems(NoteId);
 
 CREATE TABLE Exercises (
     Id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -129,9 +138,19 @@ CREATE TABLE Routines (
     Description TEXT,
     DifficultyLevel VARCHAR(50),
     TargetDay INTEGER NULL,
+    IsAiGenerated BOOLEAN NOT NULL DEFAULT FALSE,
+    WarmupMinutes INT NULL,
+    WarmupExercisesJson TEXT NULL,
+    IncludeCardio BOOLEAN NOT NULL DEFAULT FALSE,
+    CardioMinutes INT NULL,
+    CardioType TEXT NULL,
+    RoutineType VARCHAR(32) NOT NULL DEFAULT 'Strength',
+    IsTemplate BOOLEAN NOT NULL DEFAULT FALSE,
+    Purpose TEXT NULL,
     CreatedAt TIMESTAMPTZ DEFAULT NOW(),
     UpdatedAt TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_Routines_UserId" ON Routines(UserId);
 
 CREATE TABLE RoutineExercises (
     RoutineId UUID REFERENCES Routines(Id) ON DELETE CASCADE,
@@ -142,6 +161,7 @@ CREATE TABLE RoutineExercises (
     Weight DOUBLE PRECISION NOT NULL DEFAULT 0,
     PRIMARY KEY (RoutineId, ExerciseId)
 );
+CREATE INDEX "IX_RoutineExercises_ExerciseId" ON RoutineExercises(ExerciseId);
 
 CREATE TABLE "WorkoutLogs" (
     "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -152,6 +172,8 @@ CREATE TABLE "WorkoutLogs" (
     "DateCompleted" TIMESTAMPTZ DEFAULT NOW(),
     "CreatedAt" TIMESTAMPTZ DEFAULT NOW()
 );
+CREATE INDEX "IX_WorkoutLogs_RoutineId" ON "WorkoutLogs"("RoutineId");
+CREATE INDEX "IX_WorkoutLogs_UserId" ON "WorkoutLogs"("UserId");
 
 CREATE TABLE "DietTargets" (
     "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -167,6 +189,10 @@ CREATE TABLE "DietTargets" (
     "IsCalorieCyclingEnabled" BOOLEAN NOT NULL DEFAULT FALSE,
     "RestDayCarbMultiplier" DOUBLE PRECISION NOT NULL DEFAULT 0.0,
     "WorkoutDayCarbMultiplier" DOUBLE PRECISION NOT NULL DEFAULT 0.0,
+    "FoodBudgetAmount" NUMERIC,
+    "FoodBudgetCategoryId" UUID,
+    "FoodBudgetCurrency" TEXT NOT NULL DEFAULT 'MXN',
+    "FoodBudgetPeriod" TEXT NOT NULL DEFAULT 'Weekly',
     "CreatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     "UpdatedAt" TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     CONSTRAINT "UQ_DietTargets_UserId" UNIQUE ("UserId")
@@ -195,6 +221,7 @@ CREATE TABLE "Foods" (
 CREATE INDEX "IX_Foods_Barcode" ON "Foods"("Barcode");
 CREATE INDEX "IX_Foods_Name" ON "Foods"("Name");
 CREATE INDEX "IX_Foods_CategoryId" ON "Foods"("CategoryId");
+CREATE INDEX "IX_Foods_UserId" ON "Foods"("UserId");
 
 CREATE TABLE "Meals" (
     "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -225,6 +252,7 @@ CREATE TABLE "MealItems" (
     "Carbs" DOUBLE PRECISION NOT NULL DEFAULT 0,
     "Fat" DOUBLE PRECISION NOT NULL DEFAULT 0
 );
+CREATE INDEX "IX_MealItems_FoodId" ON "MealItems"("FoodId");
 CREATE INDEX "IX_MealItems_MealId" ON "MealItems"("MealId");
 
 CREATE TABLE "WaterLogs" (
@@ -424,3 +452,31 @@ CREATE TABLE "HabitReminders" (
     "IsEnabled" BOOLEAN NOT NULL DEFAULT TRUE
 );
 CREATE INDEX "IX_HabitReminders_HabitId" ON "HabitReminders"("HabitId");
+
+CREATE TABLE "CardioSessions" (
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "UserId" UUID NOT NULL,
+    "Name" TEXT NOT NULL,
+    "Environment" TEXT NOT NULL,
+    "ActivityType" TEXT NOT NULL,
+    "TrackingMode" TEXT NOT NULL,
+    "StartTime" TIMESTAMPTZ NOT NULL,
+    "EndTime" TIMESTAMPTZ,
+    "TotalDurationSeconds" INT NOT NULL,
+    "DistanceKm" DOUBLE PRECISION,
+    "EstimatedCalories" DOUBLE PRECISION NOT NULL,
+    "IsAiGenerated" BOOLEAN NOT NULL DEFAULT FALSE,
+    "Notes" TEXT
+);
+CREATE INDEX "IX_CardioSessions_UserId_StartTime" ON "CardioSessions"("UserId", "StartTime");
+
+CREATE TABLE "CardioSegments" (
+    "Id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    "CardioSessionId" UUID NOT NULL REFERENCES "CardioSessions"("Id") ON DELETE CASCADE,
+    "SegmentOrder" INT NOT NULL,
+    "State" TEXT NOT NULL,
+    "DurationSeconds" INT NOT NULL,
+    "StartedAt" TIMESTAMPTZ NOT NULL,
+    "EndedAt" TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX "IX_CardioSegments_CardioSessionId" ON "CardioSegments"("CardioSessionId");

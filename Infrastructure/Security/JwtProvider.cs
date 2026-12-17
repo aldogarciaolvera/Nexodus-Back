@@ -21,14 +21,24 @@ public class JwtProvider(IOptions<JwtOptions> options) : IJwtProvider
 
     public string GenerateToken(User user)
     {
-        if (string.IsNullOrEmpty(_options.Secret))
+        return GenerateToken(user, Guid.NewGuid().ToString());
+    }
+
+    public string GenerateToken(User user, string jwtId)
+    {
+        if (string.IsNullOrWhiteSpace(_options.Secret))
         {
             throw new UnauthorizedException("La configuración de seguridad JWT no está disponible en el servidor.");
         }
 
-        var tokenHandler = new JwtSecurityTokenHandler();
         var key = Encoding.UTF8.GetBytes(_options.Secret);
-        var jti = Guid.NewGuid().ToString();
+        if (key.Length < 32)
+        {
+            throw new UnauthorizedException("La configuración de seguridad JWT es insuficiente en el servidor.");
+        }
+
+        var tokenHandler = new JwtSecurityTokenHandler();
+        var jti = string.IsNullOrWhiteSpace(jwtId) ? Guid.NewGuid().ToString() : jwtId;
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
@@ -51,7 +61,7 @@ public class JwtProvider(IOptions<JwtOptions> options) : IJwtProvider
         return tokenHandler.WriteToken(token);
     }
 
-    public RefreshToken GenerateRefreshToken(User user)
+    public RefreshToken GenerateRefreshToken(User user, string? jwtId = null)
     {
         var randomNumber = new byte[32];
         RandomNumberGenerator.Fill(randomNumber);
@@ -59,12 +69,21 @@ public class JwtProvider(IOptions<JwtOptions> options) : IJwtProvider
         return new RefreshToken
         {
             Token = Convert.ToBase64String(randomNumber),
-            JwtId = Guid.NewGuid().ToString(),
+            JwtId = string.IsNullOrWhiteSpace(jwtId) ? Guid.NewGuid().ToString() : jwtId,
             CreationDate = DateTime.UtcNow,
             ExpiryDate = DateTime.UtcNow.AddMonths(1),
             Used = false,
             Invalidated = false,
             UserId = user.Id
         };
+    }
+
+    public string HashRefreshToken(string rawToken)
+    {
+        if (string.IsNullOrWhiteSpace(rawToken))
+            return string.Empty;
+
+        var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawToken.Trim()));
+        return Convert.ToHexString(bytes);
     }
 }

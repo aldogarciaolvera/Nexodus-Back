@@ -27,12 +27,16 @@ public class CardioService(ICardioRepository cardioRepository, IUserRepository u
             throw new ValidationException("La duración de la sesión de cardio debe ser mayor a cero.");
         }
 
-        var user = await _userRepository.GetByIdAsync(userId);
+        var user = await _userRepository.GetByIdAsync(userId, cancellationToken);
         double weightKg = (user?.Weight is double w and > 20 and < 300) ? w : 70.0;
+
+        var validSegments = (dto.Segments ?? [])
+            .Where(seg => seg != null && seg.DurationSeconds > 0)
+            .ToList();
 
         double estimatedCals = dto.EstimatedCalories is > 0
             ? Math.Round(dto.EstimatedCalories.Value, 1)
-            : EstimateCaloriesFromSegments(dto.Segments, dto.TotalDurationSeconds, weightKg);
+            : EstimateCaloriesFromSegments(validSegments, dto.TotalDurationSeconds, weightKg);
 
         var session = new CardioSession
         {
@@ -42,19 +46,18 @@ public class CardioService(ICardioRepository cardioRepository, IUserRepository u
             Environment = string.IsNullOrWhiteSpace(dto.Environment) ? "Outdoor" : dto.Environment.Trim(),
             ActivityType = string.IsNullOrWhiteSpace(dto.ActivityType) ? "Mixed" : dto.ActivityType.Trim(),
             TrackingMode = string.IsNullOrWhiteSpace(dto.TrackingMode) ? "Manual" : dto.TrackingMode.Trim(),
-            StartTime = dto.StartTime,
-            EndTime = dto.EndTime,
+            StartTime = dto.StartTime.ToUniversalTime(),
+            EndTime = dto.EndTime.ToUniversalTime(),
             TotalDurationSeconds = dto.TotalDurationSeconds,
             DistanceKm = dto.DistanceKm is > 0 ? Math.Round(dto.DistanceKm.Value, 2) : null,
-            EstimatedCalories = estimatedCals,
+            EstimatedCalories = Math.Max(0, estimatedCals),
             IsAiGenerated = dto.IsAiGenerated,
             Notes = string.IsNullOrWhiteSpace(dto.Notes) ? null : dto.Notes.Trim()
         };
 
         int order = 1;
-        foreach (var seg in dto.Segments ?? [])
+        foreach (var seg in validSegments)
         {
-            if (seg.DurationSeconds <= 0) continue;
             session.Segments.Add(new CardioSegment
             {
                 Id = Guid.NewGuid(),
@@ -62,8 +65,8 @@ public class CardioService(ICardioRepository cardioRepository, IUserRepository u
                 SegmentOrder = seg.SegmentOrder > 0 ? seg.SegmentOrder : order++,
                 State = string.IsNullOrWhiteSpace(seg.State) ? "Jogging" : seg.State.Trim(),
                 DurationSeconds = seg.DurationSeconds,
-                StartedAt = seg.StartedAt,
-                EndedAt = seg.EndedAt
+                StartedAt = seg.StartedAt.ToUniversalTime(),
+                EndedAt = seg.EndedAt.ToUniversalTime()
             });
         }
 
@@ -73,7 +76,8 @@ public class CardioService(ICardioRepository cardioRepository, IUserRepository u
 
     public async Task<List<CardioSessionDto>> GetUserSessionsAsync(Guid userId, int limit = 20, CancellationToken cancellationToken = default)
     {
-        var sessions = await _cardioRepository.GetByUserIdAsync(userId, limit, cancellationToken);
+        var safeLimit = Math.Clamp(limit, 1, 100);
+        var sessions = await _cardioRepository.GetByUserIdAsync(userId, safeLimit, cancellationToken);
         return sessions.Select(MapToDto).ToList();
     }
 
@@ -86,15 +90,16 @@ public class CardioService(ICardioRepository cardioRepository, IUserRepository u
 
     private static double EstimateCaloriesFromSegments(List<CardioSegmentDto>? segments, int fallbackSeconds, double weightKg)
     {
-        if (segments == null || segments.Count == 0)
+        var positiveSegments = segments?.Where(s => s != null && s.DurationSeconds > 0).ToList();
+        if (positiveSegments == null || positiveSegments.Count == 0)
         {
-            return Math.Round((7.0 * 3.5 * weightKg / 200.0) * (fallbackSeconds / 60.0), 1);
+            return Math.Max(0, Math.Round((7.0 * 3.5 * weightKg / 200.0) * (Math.Max(0, fallbackSeconds) / 60.0), 1));
         }
 
         double total = 0;
-        foreach (var seg in segments)
+        foreach (var seg in positiveSegments)
         {
-            double met = seg.State.ToLowerInvariant() switch
+            double met = (seg.State ?? string.Empty).Trim().ToLowerInvariant() switch
             {
                 "warmup" or "cooldown" => 3.5,
                 "walking" => 3.8,
@@ -107,7 +112,7 @@ public class CardioService(ICardioRepository cardioRepository, IUserRepository u
             total += (met * 3.5 * weightKg / 200.0) * (seg.DurationSeconds / 60.0);
         }
 
-        return Math.Round(total, 1);
+        return Math.Max(0, Math.Round(total, 1));
     }
 
     private static CardioSessionDto MapToDto(CardioSession s) => new(

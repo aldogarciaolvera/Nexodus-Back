@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
@@ -5,10 +6,13 @@ using Amazon.S3;
 using DotNetEnv;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.OpenApi;
 using Nexodus_Back.API.Endpoints;
 using Nexodus_Back.API.Middleware;
 using Nexodus_Back.Application.Interfaces;
@@ -20,6 +24,7 @@ using Nexodus_Back.Infrastructure.Data;
 using Nexodus_Back.Infrastructure.Repositories;
 using Nexodus_Back.Infrastructure.Security;
 using Nexodus_Back.Infrastructure.Services;
+using Npgsql;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,55 +32,90 @@ var builder = WebApplication.CreateBuilder(args);
 Env.Load();
 
 // Configure Database
-var connectionString = $"Host={Environment.GetEnvironmentVariable("DB_HOST")};Database={Environment.GetEnvironmentVariable("DB_NAME")};Username={Environment.GetEnvironmentVariable("DB_USER")};Password={Environment.GetEnvironmentVariable("DB_PASS")};Port={Environment.GetEnvironmentVariable("DB_PORT")};";
+var dbPort = int.TryParse(Environment.GetEnvironmentVariable("DB_PORT"), out var parsedPort) && parsedPort > 0
+    ? parsedPort
+    : 5432;
+var connectionString = new NpgsqlConnectionStringBuilder
+{
+    Host = Environment.GetEnvironmentVariable("DB_HOST") ?? throw new InvalidOperationException("DB_HOST is not set."),
+    Database = Environment.GetEnvironmentVariable("DB_NAME") ?? throw new InvalidOperationException("DB_NAME is not set."),
+    Username = Environment.GetEnvironmentVariable("DB_USER") ?? throw new InvalidOperationException("DB_USER is not set."),
+    Password = Environment.GetEnvironmentVariable("DB_PASS") ?? throw new InvalidOperationException("DB_PASS is not set."),
+    Port = dbPort
+}.ConnectionString;
+
 builder.Services.AddDbContext<NexodusDbContext>(options =>
     options.UseNpgsql(connectionString, npgsql =>
         npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
-// Strongly-typed options
-builder.Services.Configure<JwtOptions>(options =>
-{
-    options.Secret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? "";
-    options.Issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? "";
-    options.Audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? "";
-    options.ExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_EXPIRATION_MINUTES"), out var exp) ? exp : 60;
-});
+// Strongly-typed options with startup validation
+builder.Services.AddOptions<JwtOptions>()
+    .Configure(options =>
+    {
+        options.Secret = Environment.GetEnvironmentVariable("JWT_SECRET") ?? string.Empty;
+        options.Issuer = Environment.GetEnvironmentVariable("JWT_ISSUER") ?? string.Empty;
+        options.Audience = Environment.GetEnvironmentVariable("JWT_AUDIENCE") ?? string.Empty;
+        options.ExpirationMinutes = int.TryParse(Environment.GetEnvironmentVariable("JWT_EXPIRATION_MINUTES"), out var exp) ? exp : 60;
+    })
+    .ValidateDataAnnotations()
+    .Validate(options => Encoding.UTF8.GetByteCount(options.Secret) >= 32, "JWT_SECRET must be at least 32 UTF-8 bytes.")
+    .ValidateOnStart();
 
-builder.Services.Configure<S3Options>(options =>
-{
-    options.AccessKey = Environment.GetEnvironmentVariable("S3_ACCESS_KEY") ?? "";
-    options.SecretKey = Environment.GetEnvironmentVariable("S3_SECRET_KEY") ?? "";
-    options.ServiceUrl = Environment.GetEnvironmentVariable("S3_ENDPOINT") ?? "";
-    options.BucketName = Environment.GetEnvironmentVariable("S3_BUCKET_NAME") ?? "nexodus";
-});
+builder.Services.AddOptions<S3Options>()
+    .Configure(options =>
+    {
+        options.AccessKey = Environment.GetEnvironmentVariable("S3_ACCESS_KEY") ?? string.Empty;
+        options.SecretKey = Environment.GetEnvironmentVariable("S3_SECRET_KEY") ?? string.Empty;
+        options.ServiceUrl = Environment.GetEnvironmentVariable("S3_ENDPOINT") ?? string.Empty;
+        options.BucketName = Environment.GetEnvironmentVariable("S3_BUCKET_NAME") ?? "nexodus";
+    })
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 builder.Services.Configure<GeminiOptions>(options =>
 {
-    options.ApiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? "";
+    options.ApiKey = Environment.GetEnvironmentVariable("GEMINI_API_KEY") ?? string.Empty;
     options.Model = Environment.GetEnvironmentVariable("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 });
 
-builder.Services.Configure<OpenFoodFactsOptions>(options =>
-{
-    options.BaseUrl = Environment.GetEnvironmentVariable("OPEN_FOOD_FACTS_URL") ?? "https://world.openfoodfacts.org/api/v2/product";
-    options.UserAgent = Environment.GetEnvironmentVariable("OPEN_FOOD_FACTS_USER_AGENT") ?? "Nexodus-Nutrition/1.0 (contact@nexodus.app)";
-});
+builder.Services.AddOptions<OpenFoodFactsOptions>()
+    .Configure(options =>
+    {
+        options.BaseUrl = Environment.GetEnvironmentVariable("OPEN_FOOD_FACTS_URL") ?? "https://world.openfoodfacts.org/api/v2/product";
+        options.UserAgent = Environment.GetEnvironmentVariable("OPEN_FOOD_FACTS_USER_AGENT") ?? "Nexodus-Nutrition/1.0 (contact@nexodus.app)";
+    })
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("OpenFoodFacts", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
+builder.Services.AddHttpClient("GeminiVision", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(45);
+});
 
 // Configure JSON options to support String Enums in Minimal APIs
 builder.Services.ConfigureHttpJsonOptions(options =>
 {
     options.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
-builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(options =>
-{
-    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
-});
 
 // Configure Authentication & Authorization
 var jwtSecret = Environment.GetEnvironmentVariable("JWT_SECRET");
-if (string.IsNullOrEmpty(jwtSecret)) throw new InvalidOperationException("JWT_SECRET is not set.");
+if (string.IsNullOrWhiteSpace(jwtSecret) || Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+{
+    throw new InvalidOperationException("JWT_SECRET must be configured with at least 32 bytes.");
+}
+
+var jwtIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER");
+var jwtAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE");
+if (string.IsNullOrWhiteSpace(jwtIssuer) || string.IsNullOrWhiteSpace(jwtAudience))
+{
+    throw new InvalidOperationException("JWT_ISSUER and JWT_AUDIENCE must be configured.");
+}
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -86,13 +126,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateAudience = true,
             ValidateLifetime = true,
             ValidateIssuerSigningKey = true,
-            ValidIssuer = Environment.GetEnvironmentVariable("JWT_ISSUER"),
-            ValidAudience = Environment.GetEnvironmentVariable("JWT_AUDIENCE"),
+            ValidIssuer = jwtIssuer,
+            ValidAudience = jwtAudience,
             IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtSecret))
         };
     });
 
 builder.Services.AddAuthorization();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // Exception Handling & Problem Details
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
@@ -180,6 +228,12 @@ builder.Services.AddCors(options =>
 });
 
 // Configure Rate Limiting (SEC-02)
+static string GetUserOrIpPartitionKey(HttpContext httpContext, string fallback) =>
+    httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+    ?? httpContext.User.FindFirstValue("sub")
+    ?? httpContext.Connection.RemoteIpAddress?.ToString()
+    ?? fallback;
+
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
@@ -195,22 +249,78 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             }));
 
-    // AI endpoints: 10 requests per minute by user or IP
+    // AI endpoints: 10 requests per minute by authenticated user ID or IP
     options.AddPolicy("AiPolicy", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
-            httpContext.User.Identity?.Name ?? httpContext.Connection.RemoteIpAddress?.ToString() ?? "anonymous_ai",
+            GetUserOrIpPartitionKey(httpContext, "anonymous_ai"),
             _ => new FixedWindowRateLimiterOptions
             {
                 PermitLimit = 10,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
+
+    // External API lookup endpoints: 20 requests per minute by user ID or IP
+    options.AddPolicy("ExternalApiPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            GetUserOrIpPartitionKey(httpContext, "anonymous_external"),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 20,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
+
+    // Bulk write endpoints: 15 requests per minute by user ID or IP
+    options.AddPolicy("BulkPolicy", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            GetUserOrIpPartitionKey(httpContext, "anonymous_bulk"),
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 15,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 });
 
-// OpenAPI
-builder.Services.AddOpenApi();
+// OpenAPI with Bearer JWT security scheme
+builder.Services.AddOpenApi(options =>
+{
+    options.AddDocumentTransformer((document, context, cancellationToken) =>
+    {
+        document.Components ??= new OpenApiComponents();
+        document.Components.SecuritySchemes ??= new Dictionary<string, IOpenApiSecurityScheme>();
+        document.Components.SecuritySchemes["Bearer"] = new OpenApiSecurityScheme
+        {
+            Type = SecuritySchemeType.Http,
+            Scheme = "bearer",
+            BearerFormat = "JWT",
+            In = ParameterLocation.Header,
+            Description = "Introduce tu token JWT con el formato: Bearer {token}"
+        };
+        return Task.CompletedTask;
+    });
+
+    options.AddOperationTransformer((operation, context, cancellationToken) =>
+    {
+        var metadata = context.Description.ActionDescriptor.EndpointMetadata;
+        var requiresAuth = metadata.OfType<IAuthorizeData>().Any() && !metadata.OfType<IAllowAnonymous>().Any();
+        if (requiresAuth)
+        {
+            operation.Security ??= [];
+            operation.Security.Add(new OpenApiSecurityRequirement
+            {
+                [new OpenApiSecuritySchemeReference("Bearer", context.Document)] = []
+            });
+        }
+        return Task.CompletedTask;
+    });
+});
 
 var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -239,14 +349,11 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseExceptionHandler();
-
 app.UseCors("AllowFrontend");
-
-app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 
 // Map Endpoints
 app.MapAuthEndpoints();
@@ -266,15 +373,17 @@ app.MapGamificationEndpoints();
 app.MapHabitEndpoints();
 app.MapCardioEndpoints();
 
-// Seed initial data
-using (var scope = app.Services.CreateScope())
+// Seed initial data (skipped during EF design-time CLI execution)
+if (!Microsoft.EntityFrameworkCore.EF.IsDesignTime)
 {
+    using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<NexodusDbContext>();
-    await DataSeeder.SeedExercisesAsync(context, app.Environment.ContentRootPath, app.Logger);
-    await DataSeeder.SeedStretchingExercisesAsync(context, app.Environment.ContentRootPath, app.Logger);
-    await DataSeeder.SeedFoodCategoriesAsync(context, app.Logger);
-    await DataSeeder.SeedFoodsAsync(context, app.Logger);
-    await DataSeeder.SeedRecipesAsync(context, app.Logger);
+    var seedCt = app.Lifetime.ApplicationStopping;
+    await DataSeeder.SeedExercisesAsync(context, app.Environment.ContentRootPath, app.Logger, seedCt);
+    await DataSeeder.SeedStretchingExercisesAsync(context, app.Environment.ContentRootPath, app.Logger, seedCt);
+    await DataSeeder.SeedFoodsAsync(context, app.Logger, seedCt);
+    await DataSeeder.SeedFoodCategoriesAsync(context, app.Logger, seedCt);
+    await DataSeeder.SeedRecipesAsync(context, app.Logger, seedCt);
 }
 
 app.MapGet("/health", () => TypedResults.Ok(new { status = "Healthy", timestamp = DateTime.UtcNow }))

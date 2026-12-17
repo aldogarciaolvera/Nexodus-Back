@@ -16,6 +16,7 @@ public interface IWorkoutSessionRepository
     Task<IEnumerable<WorkoutSession>> GetAllByUserIdAsync(Guid userId, int limit = 50, CancellationToken cancellationToken = default);
     Task AddAsync(WorkoutSession session, CancellationToken cancellationToken = default);
     Task UpdateAsync(WorkoutSession session, CancellationToken cancellationToken = default);
+    Task<bool> TryFinishSessionAsync(WorkoutSession session, CancellationToken cancellationToken = default);
     Task DeleteAsync(WorkoutSession session, CancellationToken cancellationToken = default);
     Task<WorkoutSet?> GetSetByIdAsync(Guid setId, CancellationToken cancellationToken = default);
     Task AddSetAsync(WorkoutSet set, CancellationToken cancellationToken = default);

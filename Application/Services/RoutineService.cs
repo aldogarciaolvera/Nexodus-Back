@@ -31,7 +31,7 @@ public class RoutineService(
         {
             return JsonSerializer.Deserialize<List<WarmupExerciseDto>>(json);
         }
-        catch
+        catch (JsonException)
         {
             return null;
         }
@@ -64,7 +64,8 @@ public class RoutineService(
             r.CardioType,
             r.RoutineType,
             r.IsTemplate,
-            r.Purpose
+            r.Purpose,
+            r.RoutineExercises?.Count ?? 0
         ));
     }
 
@@ -151,20 +152,7 @@ public class RoutineService(
             Purpose = dto.Purpose
         };
 
-        foreach (var ex in dto.Exercises)
-        {
-            var exerciseExists = await _exerciseRepository.GetByIdAsync(ex.ExerciseId, cancellationToken);
-            if (exerciseExists == null) throw new ValidationException($"Exercise with ID {ex.ExerciseId} does not exist.");
-
-            routine.RoutineExercises.Add(new RoutineExercise
-            {
-                ExerciseId = ex.ExerciseId,
-                Sets = ex.Sets,
-                Reps = ex.Reps,
-                RestTimeInSeconds = ex.RestTimeInSeconds,
-                Weight = ex.Weight ?? 0
-            });
-        }
+        await PopulateRoutineExercisesAsync(routine, dto.Exercises, cancellationToken);
 
         var created = await _routineRepository.AddAsync(routine, cancellationToken);
         
@@ -225,20 +213,7 @@ public class RoutineService(
         // Limpiar ejercicios actuales
         routine.RoutineExercises.Clear();
 
-        foreach (var ex in dto.Exercises)
-        {
-            var exerciseExists = await _exerciseRepository.GetByIdAsync(ex.ExerciseId, cancellationToken);
-            if (exerciseExists == null) throw new ValidationException($"Exercise with ID {ex.ExerciseId} does not exist.");
-
-            routine.RoutineExercises.Add(new RoutineExercise
-            {
-                ExerciseId = ex.ExerciseId,
-                Sets = ex.Sets,
-                Reps = ex.Reps,
-                RestTimeInSeconds = ex.RestTimeInSeconds,
-                Weight = ex.Weight ?? 0
-            });
-        }
+        await PopulateRoutineExercisesAsync(routine, dto.Exercises, cancellationToken);
 
         await _routineRepository.UpdateAsync(routine, cancellationToken);
 
@@ -298,6 +273,7 @@ public class RoutineService(
             .Where(e => !string.IsNullOrWhiteSpace(e.ExternalId))
             .ToDictionary(e => e.ExternalId, e => e, StringComparer.OrdinalIgnoreCase);
 
+        var urlCache = new Dictionary<string, string?>(StringComparer.Ordinal);
         var result = new List<RoutineDto>();
         foreach (var spec in StretchingTemplates)
         {
@@ -305,8 +281,8 @@ public class RoutineService(
             foreach (var item in spec.Items)
             {
                 if (!byExternalId.TryGetValue(item.ExternalId, out var ex)) continue;
-                var gifUrl = string.IsNullOrEmpty(ex.GifS3Key) ? null : await _storageService.GetFileUrlAsync(ex.GifS3Key);
-                var thumbUrl = string.IsNullOrEmpty(ex.ThumbS3Key) ? null : await _storageService.GetFileUrlAsync(ex.ThumbS3Key);
+                var gifUrl = await GetCachedFileUrlAsync(ex.GifS3Key, urlCache);
+                var thumbUrl = await GetCachedFileUrlAsync(ex.ThumbS3Key, urlCache);
 
                 exercises.Add(new RoutineExerciseDto(
                     ex.Id,
@@ -389,6 +365,52 @@ public class RoutineService(
 
         var created = await _routineRepository.AddAsync(routine, cancellationToken);
         return await GetRoutineByIdAsync(created.Id, userId, cancellationToken);
+    }
+
+    private async Task PopulateRoutineExercisesAsync(
+        Routine routine,
+        IEnumerable<CreateRoutineExerciseDto> exercises,
+        CancellationToken cancellationToken)
+    {
+        var exerciseList = exercises?.ToList() ?? [];
+        if (exerciseList.Count == 0)
+            return;
+
+        var seenIds = new HashSet<Guid>();
+        foreach (var ex in exerciseList)
+        {
+            if (!seenIds.Add(ex.ExerciseId))
+                throw new ValidationException($"Duplicate Exercise ID {ex.ExerciseId} in routine.");
+        }
+
+        var existingIds = await _exerciseRepository.GetExistingIdsAsync(seenIds, cancellationToken);
+        foreach (var ex in exerciseList)
+        {
+            if (!existingIds.Contains(ex.ExerciseId))
+                throw new ValidationException($"Exercise with ID {ex.ExerciseId} does not exist.");
+
+            routine.RoutineExercises.Add(new RoutineExercise
+            {
+                ExerciseId = ex.ExerciseId,
+                Sets = ex.Sets,
+                Reps = ex.Reps,
+                RestTimeInSeconds = ex.RestTimeInSeconds,
+                Weight = ex.Weight ?? 0
+            });
+        }
+    }
+
+    private async Task<string?> GetCachedFileUrlAsync(string? key, Dictionary<string, string?> cache)
+    {
+        if (string.IsNullOrEmpty(key))
+            return null;
+
+        if (cache.TryGetValue(key, out var cached))
+            return cached;
+
+        var url = await _storageService.GetFileUrlAsync(key);
+        cache[key] = url;
+        return url;
     }
 
     private static Guid CreateDeterministicGuid(string key)

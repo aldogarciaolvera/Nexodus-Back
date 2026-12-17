@@ -1,3 +1,11 @@
+## [0.1.4] - 2026-12-17
+
+### Features
+
+- actualizacion de proyecto con revision de skills
+- correxion de vulnerabilidades
+- correccion de api key
+
 ## [0.1.3] - 2026-11-25
 
 ### Features

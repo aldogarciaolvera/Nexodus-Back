@@ -155,6 +155,7 @@ public static class DietEndpoints
             var food = await service.GetFoodByBarcodeAsync(barcode, userId, ct);
             return Results.Ok(food);
         })
+        .RequireRateLimiting("ExternalApiPolicy")
         .WithName("GetFoodByBarcode")
         .WithSummary("Consulta rápida de un alimento por su código de barras (EAN/UPC)")
         .Produces<FoodItemDto>(StatusCodes.Status200OK)
