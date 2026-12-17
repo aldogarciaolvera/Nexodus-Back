@@ -1,3 +1,4 @@
+using System.Threading;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -16,9 +17,9 @@ public static class AuthEndpoints
             .WithTags("Auth")
             .RequireRateLimiting("AuthPolicy");
 
-        group.MapPost("/register", async (RegisterRequest request, IAuthService authService) =>
+        group.MapPost("/register", async (RegisterRequest request, IAuthService authService, CancellationToken ct) =>
         {
-            var response = await authService.RegisterAsync(request);
+            var response = await authService.RegisterAsync(request, ct);
             return Results.Ok(ApiResponse<AuthResponse>.Success(response));
         })
         .AddEndpointFilter<ValidationFilter<RegisterRequest>>()
@@ -28,9 +29,9 @@ public static class AuthEndpoints
         .ProducesValidationProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status409Conflict);
 
-        group.MapPost("/login", async (LoginRequest request, IAuthService authService) =>
+        group.MapPost("/login", async (LoginRequest request, IAuthService authService, CancellationToken ct) =>
         {
-            var response = await authService.LoginAsync(request);
+            var response = await authService.LoginAsync(request, ct);
             return Results.Ok(ApiResponse<AuthResponse>.Success(response));
         })
         .AddEndpointFilter<ValidationFilter<LoginRequest>>()
@@ -40,9 +41,9 @@ public static class AuthEndpoints
         .ProducesValidationProblem(StatusCodes.Status400BadRequest)
         .ProducesProblem(StatusCodes.Status401Unauthorized);
 
-        group.MapPost("/refresh", async (RefreshTokenRequest request, IAuthService authService) =>
+        group.MapPost("/refresh", async (RefreshTokenRequest request, IAuthService authService, CancellationToken ct) =>
         {
-            var response = await authService.RefreshTokenAsync(request);
+            var response = await authService.RefreshTokenAsync(request, ct);
             return Results.Ok(ApiResponse<AuthResponse>.Success(response));
         })
         .AddEndpointFilter<ValidationFilter<RefreshTokenRequest>>()

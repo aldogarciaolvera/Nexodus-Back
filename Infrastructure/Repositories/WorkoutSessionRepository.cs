@@ -34,13 +34,15 @@ public class WorkoutSessionRepository(NexodusDbContext context) : IWorkoutSessio
 
     public async Task<IEnumerable<WorkoutSession>> GetAllByUserIdAsync(Guid userId, int limit = 50, CancellationToken cancellationToken = default)
     {
+        var safeLimit = Math.Clamp(limit, 1, 100);
         return await _context.WorkoutSessions
+            .AsNoTracking()
             .Include(ws => ws.Routine)
             .Include(ws => ws.Sets)
                 .ThenInclude(s => s.Exercise)
             .Where(ws => ws.UserId == userId && !ws.IsActive)
             .OrderByDescending(ws => ws.StartTime)
-            .Take(limit)
+            .Take(safeLimit)
             .ToListAsync(cancellationToken);
     }
 
@@ -54,6 +56,24 @@ public class WorkoutSessionRepository(NexodusDbContext context) : IWorkoutSessio
     {
         _context.WorkoutSessions.Update(session);
         await _context.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<bool> TryFinishSessionAsync(WorkoutSession session, CancellationToken cancellationToken = default)
+    {
+        var updatedRows = await _context.WorkoutSessions
+            .Where(ws => ws.Id == session.Id && ws.UserId == session.UserId && ws.IsActive)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(ws => ws.IsActive, false)
+                .SetProperty(ws => ws.EndTime, session.EndTime)
+                .SetProperty(ws => ws.DurationSeconds, session.DurationSeconds)
+                .SetProperty(ws => ws.Notes, session.Notes)
+                .SetProperty(ws => ws.CompletedSetsCount, session.CompletedSetsCount)
+                .SetProperty(ws => ws.TotalReps, session.TotalReps)
+                .SetProperty(ws => ws.TotalVolumeKg, session.TotalVolumeKg)
+                .SetProperty(ws => ws.XpEarned, session.XpEarned),
+                cancellationToken);
+
+        return updatedRows > 0;
     }
 
     public async Task DeleteAsync(WorkoutSession session, CancellationToken cancellationToken = default)
@@ -98,18 +118,21 @@ public class WorkoutSessionRepository(NexodusDbContext context) : IWorkoutSessio
 
     public async Task<IEnumerable<WorkoutSet>> GetExerciseHistoryAsync(Guid userId, Guid exerciseId, int limit = 20, CancellationToken cancellationToken = default)
     {
+        var safeLimit = Math.Clamp(limit, 1, 100);
         return await _context.WorkoutSets
+            .AsNoTracking()
             .Include(s => s.WorkoutSession)
             .Include(s => s.Exercise)
             .Where(s => s.WorkoutSession.UserId == userId && s.ExerciseId == exerciseId && s.IsCompleted)
             .OrderByDescending(s => s.CompletedAt ?? s.WorkoutSession.StartTime)
-            .Take(limit)
+            .Take(safeLimit)
             .ToListAsync(cancellationToken);
     }
 
     public async Task<IEnumerable<WorkoutSession>> GetRecentCompletedSessionsAsync(Guid userId, DateTime since, CancellationToken cancellationToken = default)
     {
         return await _context.WorkoutSessions
+            .AsNoTracking()
             .Include(ws => ws.Sets)
                 .ThenInclude(s => s.Exercise)
             .Where(ws => ws.UserId == userId && !ws.IsActive && ws.StartTime >= since)

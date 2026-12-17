@@ -82,7 +82,7 @@ public class FoodRepository(NexodusDbContext context) : IFoodRepository
         // 2. Si no, retornar el alimento público general del catálogo
         return await _context.Foods
             .AsNoTracking()
-            .FirstOrDefaultAsync(f => f.Barcode == clean, cancellationToken);
+            .FirstOrDefaultAsync(f => (!f.IsCustom || f.UserId == null) && f.Barcode == clean, cancellationToken);
     }
 
     public async Task<Food?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
@@ -99,6 +99,40 @@ public class FoodRepository(NexodusDbContext context) : IFoodRepository
         await _context.Foods.AddAsync(food, cancellationToken);
         await _context.SaveChangesAsync(cancellationToken);
         return food;
+    }
+
+    public async Task<Dictionary<Guid, Food>> GetByIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        var distinctIds = ids.Distinct().ToList();
+        if (distinctIds.Count == 0)
+            return [];
+
+        return await _context.Foods
+            .AsNoTracking()
+            .Where(f => distinctIds.Contains(f.Id))
+            .ToDictionaryAsync(f => f.Id, cancellationToken);
+    }
+
+    public async Task<Food> CreateOrGetPublicByBarcodeAsync(Food food, CancellationToken cancellationToken = default)
+    {
+        await _context.Foods.AddAsync(food, cancellationToken);
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+            return food;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+        {
+            _context.Entry(food).State = EntityState.Detached;
+            if (!string.IsNullOrWhiteSpace(food.Barcode))
+            {
+                var existing = await GetByBarcodeAsync(food.Barcode, null, cancellationToken);
+                if (existing != null)
+                    return existing;
+            }
+
+            throw;
+        }
     }
 
     public async Task<Food> UpdateAsync(Food food, CancellationToken cancellationToken = default)
@@ -129,12 +163,14 @@ public class FoodRepository(NexodusDbContext context) : IFoodRepository
         {
             var cleanBarcode = barcode.Trim();
             var matchBarcode = await _context.Foods
+                .AsNoTracking()
                 .FirstOrDefaultAsync(f => (!f.IsCustom || f.UserId == null) && f.Barcode == cleanBarcode, cancellationToken);
             if (matchBarcode != null) return matchBarcode;
         }
 
         var lowerName = name.Trim().ToLower();
         return await _context.Foods
+            .AsNoTracking()
             .FirstOrDefaultAsync(f => (!f.IsCustom || f.UserId == null) && f.Name.ToLower() == lowerName, cancellationToken);
     }
 }

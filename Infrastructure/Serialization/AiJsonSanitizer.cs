@@ -123,7 +123,7 @@ public static partial class AiJsonSanitizer
         var trimmed = text.Trim();
 
         // 1. If wrapped in markdown code blocks, extract content
-        var matchCodeBlock = Regex.Match(trimmed, @"```(?:json)?\s*([\s\S]*?)\s*```", RegexOptions.IgnoreCase);
+        var matchCodeBlock = Regex.Match(trimmed, @"```(?:json)?\s*([\s\S]*?)\s*```", RegexOptions.IgnoreCase, TimeSpan.FromMilliseconds(250));
         if (matchCodeBlock.Success)
         {
             trimmed = matchCodeBlock.Groups[1].Value.Trim();
@@ -172,22 +172,132 @@ public static partial class AiJsonSanitizer
     /// Sanitizes common AI malformations in JSON strings, such as unquoted units attached to numbers
     /// (e.g. "carbs": 0.0IU -> "carbs": 0.0), missing commas before next property, etc.
     /// </summary>
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
+
+    private static readonly Regex NumericPropsRegex = new(
+        @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*[a-zA-Z]+(?=\s*[,}\]\n\r])",
+        RegexOptions.Compiled,
+        RegexTimeout);
+
+    private static readonly Regex MissingCommaRegex = new(
+        @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*""?([a-zA-Z_][a-zA-Z0-9_]*)""?\s*:",
+        RegexOptions.Compiled,
+        RegexTimeout);
+
     public static string Sanitize(string json)
     {
         if (string.IsNullOrWhiteSpace(json)) return string.Empty;
 
         // 1. Remove units or text suffixes attached to known numeric properties (e.g. 0.0IU, 10.5g, 250kcal, 0Insignificante)
-        const string numericPropsPattern = @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*[a-zA-Z]+(?=\s*[,}\]\n\r])";
-        json = Regex.Replace(json, numericPropsPattern, "\"$1\": $2");
+        json = NumericPropsRegex.Replace(json, "\"$1\": $2");
 
         // 2. Fix missing comma between number and next property name (e.g. "carbs": 0.0IsOptional: false or "carbs": 0.0 "isOptional": false)
-        const string missingCommaPattern = @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*""?([a-zA-Z_][a-zA-Z0-9_]*)""?\s*:";
-        json = Regex.Replace(json, missingCommaPattern, "\"$1\": $2, \"$3\":");
+        json = MissingCommaRegex.Replace(json, "\"$1\": $2, \"$3\":");
 
-        // 3. Fallback: clean any other bare numeric values that have invalid trailing letters followed by a delimiter
-        json = Regex.Replace(json, @":\s*(-?\d+(?:\.\d+)?)\s*[a-zA-Z]+(?=\s*[,}\]\n\r])", ": $1");
+        // 3. Fallback: strip trailing letters from bare numeric property/array values outside JSON string literals.
+        json = StripNumericSuffixesOutsideStrings(json);
 
         return json;
+    }
+
+    private static string StripNumericSuffixesOutsideStrings(string json)
+    {
+        var sb = new System.Text.StringBuilder(json.Length);
+        var inString = false;
+        var escaped = false;
+        var i = 0;
+
+        while (i < json.Length)
+        {
+            var c = json[i];
+            if (inString)
+            {
+                sb.Append(c);
+                if (escaped)
+                {
+                    escaped = false;
+                }
+                else if (c == '\\')
+                {
+                    escaped = true;
+                }
+                else if (c == '"')
+                {
+                    inString = false;
+                }
+
+                i++;
+                continue;
+            }
+
+            if (c == '"')
+            {
+                inString = true;
+                sb.Append(c);
+                i++;
+                continue;
+            }
+
+            if (c == ':')
+            {
+                sb.Append(':');
+                i++;
+
+                var wsStart = i;
+                while (i < json.Length && char.IsWhiteSpace(json[i]))
+                    i++;
+                sb.Append(json, wsStart, i - wsStart);
+
+                var numStart = i;
+                if (i < json.Length && json[i] == '-')
+                    i++;
+
+                var digitStart = i;
+                while (i < json.Length && char.IsAsciiDigit(json[i]))
+                    i++;
+
+                if (i > digitStart)
+                {
+                    if (i < json.Length && json[i] == '.')
+                    {
+                        var dotPos = i;
+                        i++;
+                        while (i < json.Length && char.IsAsciiDigit(json[i]))
+                            i++;
+                        if (i == dotPos + 1)
+                            i = dotPos;
+                    }
+
+                    var numEnd = i;
+                    var letterStart = i;
+                    while (i < json.Length && char.IsAsciiLetter(json[i]))
+                        i++;
+
+                    var lookahead = i;
+                    while (lookahead < json.Length && (json[lookahead] == ' ' || json[lookahead] == '\t'))
+                        lookahead++;
+
+                    if (i > letterStart &&
+                        lookahead < json.Length &&
+                        (json[lookahead] == ',' || json[lookahead] == '}' || json[lookahead] == ']' || json[lookahead] == '\r' || json[lookahead] == '\n'))
+                    {
+                        sb.Append(json, numStart, numEnd - numStart);
+                        continue;
+                    }
+
+                    sb.Append(json, numStart, i - numStart);
+                    continue;
+                }
+
+                sb.Append(json, numStart, i - numStart);
+                continue;
+            }
+
+            sb.Append(c);
+            i++;
+        }
+
+        return sb.ToString();
     }
 
     /// <summary>

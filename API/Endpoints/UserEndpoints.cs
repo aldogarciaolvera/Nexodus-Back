@@ -42,6 +42,8 @@ public static class UserEndpoints
         .WithSummary("Actualiza los datos del perfil del usuario autenticado")
         .Produces<ApiResponse<UserResponse>>(StatusCodes.Status200OK)
         .ProducesValidationProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status401Unauthorized)
+        .ProducesProblem(StatusCodes.Status404NotFound)
         .ProducesProblem(StatusCodes.Status409Conflict);
     }
 }

@@ -64,17 +64,21 @@ public static class RecipeEndpoints
         .WithName("GetRecipeById")
         .WithSummary("Obtiene el detalle completo de una receta incluyendo ingredientes y pasos")
         .Produces<RecipeDto>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesProblem(StatusCodes.Status404NotFound);
 
         // Obtener variantes derivadas de una receta
-        group.MapGet("/{id:guid}/variants", async (Guid id, IRecipeService service, CancellationToken ct) =>
+        group.MapGet("/{id:guid}/variants", async (Guid id, IRecipeService service, ClaimsPrincipal user, CancellationToken ct) =>
         {
-            var variants = await service.GetVariantsAsync(id, ct);
+            var userId = user.GetUserId();
+            var variants = await service.GetVariantsAsync(id, userId, ct);
             return Results.Ok(variants);
         })
         .WithName("GetRecipeVariants")
-        .WithSummary("Obtiene las variantes comunitarias derivadas de una receta")
-        .Produces<List<RecipeDto>>(StatusCodes.Status200OK);
+        .WithSummary("Obtiene las variantes comunitarias o propias derivadas de una receta")
+        .Produces<List<RecipeDto>>(StatusCodes.Status200OK)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         // Crear nueva receta
         group.MapPost("/", async (CreateRecipeDto dto, IRecipeService service, ClaimsPrincipal user, CancellationToken ct) =>

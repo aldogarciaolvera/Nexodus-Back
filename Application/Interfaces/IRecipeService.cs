@@ -30,9 +30,9 @@ public interface IRecipeService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Retrieves recipe variations derived from a parent recipe.
+    /// Retrieves visible recipe variations derived from a parent recipe.
     /// </summary>
-    Task<List<RecipeDto>> GetVariantsAsync(Guid parentRecipeId, CancellationToken cancellationToken = default);
+    Task<List<RecipeDto>> GetVariantsAsync(Guid parentRecipeId, Guid? userId = null, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Creates a new user recipe or publishes it to the community.

@@ -49,9 +49,43 @@ public class HabitRepository(NexodusDbContext context) : IHabitRepository
     public async Task<Habit> UpdateAsync(Habit habit, CancellationToken cancellationToken = default)
     {
         habit.UpdatedAt = DateTime.UtcNow;
-        _context.Habits.Update(habit);
+
+        var entry = _context.Entry(habit);
+        if (entry.State == EntityState.Detached)
+        {
+            // When updating a detached Habit (e.g. ReorderHabitsAsync), only mark scalar properties modified
+            // instead of cascading EntityState.Modified across all Reminder child graphs.
+            _context.Habits.Attach(habit);
+            entry.State = EntityState.Modified;
+        }
+        else
+        {
+            foreach (var reminder in habit.Reminders)
+            {
+                if (_context.Entry(reminder).State == EntityState.Detached)
+                {
+                    _context.HabitReminders.Add(reminder);
+                }
+            }
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
         return habit;
+    }
+
+    public async Task UpdateRangeAsync(IEnumerable<Habit> habits, CancellationToken cancellationToken = default)
+    {
+        foreach (var habit in habits)
+        {
+            var entry = _context.Entry(habit);
+            if (entry.State == EntityState.Detached)
+            {
+                _context.Habits.Attach(habit);
+                entry.Property(h => h.OrderIndex).IsModified = true;
+            }
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
     }
 
     public async Task DeleteAsync(Habit habit, CancellationToken cancellationToken = default)
@@ -71,6 +105,15 @@ public class HabitRepository(NexodusDbContext context) : IHabitRepository
         return await _context.HabitCompletions
             .AsNoTracking()
             .Where(c => c.HabitId == habitId && string.Compare(c.Date, startDate) >= 0 && string.Compare(c.Date, endDate) <= 0)
+            .OrderBy(c => c.Date)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<HabitCompletion>> GetCompletionsRangeForUserAsync(Guid userId, string startDate, string endDate, CancellationToken cancellationToken = default)
+    {
+        return await _context.HabitCompletions
+            .AsNoTracking()
+            .Where(c => c.UserId == userId && string.Compare(c.Date, startDate) >= 0 && string.Compare(c.Date, endDate) <= 0)
             .OrderBy(c => c.Date)
             .ToListAsync(cancellationToken);
     }

@@ -61,20 +61,29 @@ public class HabitService(
 
     public async Task<IEnumerable<HabitDto>> GetHabitsAsync(Guid userId, bool includeArchived = false, int recentDays = 60, CancellationToken cancellationToken = default)
     {
-        var habits = await _habitRepository.GetAllByUserIdAsync(userId, includeArchived, cancellationToken);
-        var dtos = new List<HabitDto>();
-        foreach (var habit in habits)
-        {
-            dtos.Add(await MapToDtoAsync(habit, recentDays, cancellationToken));
-        }
-        return dtos;
+        var safeRecentDays = Math.Clamp(recentDays, 1, 365);
+        var habits = (await _habitRepository.GetAllByUserIdAsync(userId, includeArchived, cancellationToken)).ToList();
+        if (habits.Count == 0)
+            return [];
+
+        string todayStr = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string startDateStr = DateTime.UtcNow.AddDays(-(safeRecentDays - 1)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var allCompletions = await _habitRepository.GetCompletionsRangeForUserAsync(userId, startDateStr, todayStr, cancellationToken);
+        var completionsByHabit = allCompletions
+            .GroupBy(c => c.HabitId)
+            .ToDictionary(g => g.Key, g => (IEnumerable<HabitCompletion>)g);
+
+        return habits.Select(h => MapToDtoFromCompletions(
+            h,
+            completionsByHabit.TryGetValue(h.Id, out var comps) ? comps : [],
+            safeRecentDays)).ToList();
     }
 
     public async Task<HabitDto?> GetHabitByIdAsync(Guid userId, Guid id, int recentDays = 60, CancellationToken cancellationToken = default)
     {
         var habit = await _habitRepository.GetByIdAsync(userId, id, cancellationToken);
         if (habit == null) return null;
-        return await MapToDtoAsync(habit, recentDays, cancellationToken);
+        return await MapToDtoAsync(habit, Math.Clamp(recentDays, 1, 365), cancellationToken);
     }
 
     public async Task<HabitDto> UpdateHabitAsync(Guid userId, Guid id, UpdateHabitDto dto, CancellationToken cancellationToken = default)
@@ -113,13 +122,17 @@ public class HabitService(
 
         if (dto.Reminders != null)
         {
-            habit.Reminders = dto.Reminders.Select(r => new HabitReminder
+            habit.Reminders.Clear();
+            foreach (var r in dto.Reminders)
             {
-                HabitId = habit.Id,
-                Time = r.Time,
-                DaysOfWeek = r.DaysOfWeek,
-                IsEnabled = r.IsEnabled
-            }).ToList();
+                habit.Reminders.Add(new HabitReminder
+                {
+                    HabitId = habit.Id,
+                    Time = r.Time,
+                    DaysOfWeek = r.DaysOfWeek,
+                    IsEnabled = r.IsEnabled
+                });
+            }
         }
 
         await _habitRepository.UpdateAsync(habit, cancellationToken);
@@ -230,7 +243,9 @@ public class HabitService(
                 }
             }
 
-            if (newAmount <= 0 && !isQuit && string.IsNullOrWhiteSpace(dto.Note))
+            var isExplicitSkip = string.Equals(dto.Status?.Trim(), "Skipped", StringComparison.OrdinalIgnoreCase);
+
+            if (newAmount <= 0 && !isQuit && !isExplicitSkip && string.IsNullOrWhiteSpace(dto.Note))
             {
                 if (existingCompletion != null)
                 {
@@ -248,8 +263,30 @@ public class HabitService(
                     Date = targetDate
                 };
 
+                string finalStatus = computedStatus;
+                if (!string.IsNullOrWhiteSpace(dto.Status))
+                {
+                    var normalizedStatus = dto.Status.Trim();
+                    if (string.Equals(normalizedStatus, "Skipped", StringComparison.OrdinalIgnoreCase))
+                    {
+                        finalStatus = "Skipped";
+                    }
+                    else if (isQuit && string.Equals(normalizedStatus, "Slip", StringComparison.OrdinalIgnoreCase))
+                    {
+                        finalStatus = "Slip";
+                    }
+                    else if (isQuit && string.Equals(normalizedStatus, "Completed", StringComparison.OrdinalIgnoreCase) && newAmount <= habit.TargetValue)
+                    {
+                        finalStatus = "Completed";
+                    }
+                    else if (!isQuit && string.Equals(normalizedStatus, "Completed", StringComparison.OrdinalIgnoreCase) && newAmount >= habit.TargetValue)
+                    {
+                        finalStatus = "Completed";
+                    }
+                }
+
                 comp.Amount = newAmount;
-                comp.Status = dto.Status ?? computedStatus;
+                comp.Status = finalStatus;
                 comp.Note = dto.Note ?? comp.Note;
                 comp.LoggedAt = DateTime.UtcNow;
 
@@ -330,27 +367,35 @@ public class HabitService(
             throw new NotFoundException($"El hábito con Id '{habitId}' no fue encontrado.");
         }
 
-        string startDate = DateTime.UtcNow.AddDays(-(days - 1)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var safeDays = Math.Clamp(days, 1, 366);
+        string startDate = DateTime.UtcNow.AddDays(-(safeDays - 1)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         string endDate = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         var completions = await _habitRepository.GetCompletionsRangeAsync(habitId, startDate, endDate, cancellationToken);
         var completionsMap = completions.ToDictionary(c => c.Date);
 
-        return BuildDayCells(habit, completionsMap, days);
+        return BuildDayCells(habit, completionsMap, safeDays);
     }
 
     public async Task ReorderHabitsAsync(Guid userId, ReorderHabitsDto dto, CancellationToken cancellationToken = default)
     {
-        var habits = (await _habitRepository.GetAllByUserIdAsync(userId, false, cancellationToken)).ToList();
-        for (int i = 0; i < dto.HabitIdsInOrder.Count; i++)
+        var habits = (await _habitRepository.GetAllByUserIdAsync(userId, false, cancellationToken)).ToDictionary(h => h.Id);
+        var reordered = new List<Habit>();
+        var seen = new HashSet<Guid>();
+        var orderIndex = 0;
+
+        foreach (var id in dto.HabitIdsInOrder)
         {
-            var id = dto.HabitIdsInOrder[i];
-            var habit = habits.FirstOrDefault(h => h.Id == id);
-            if (habit != null)
-            {
-                habit.OrderIndex = i;
-                await _habitRepository.UpdateAsync(habit, cancellationToken);
-            }
+            if (!seen.Add(id) || !habits.TryGetValue(id, out var habit))
+                continue;
+
+            habit.OrderIndex = orderIndex++;
+            reordered.Add(habit);
+        }
+
+        if (reordered.Count > 0)
+        {
+            await _habitRepository.UpdateRangeAsync(reordered, cancellationToken);
         }
     }
 
@@ -483,6 +528,18 @@ public class HabitService(
                 return true;
             }
         }
+        else if ((habit.FrequencyType.Equals("RepeatInterval", StringComparison.OrdinalIgnoreCase) ||
+                  habit.FrequencyType.Equals("EveryNDays", StringComparison.OrdinalIgnoreCase)) &&
+                 habit.EveryNDaysInterval > 1)
+        {
+            var daysSinceStart = (date.Date - habit.CreatedAt.Date).Days;
+            var modulo = ((daysSinceStart % habit.EveryNDaysInterval) + habit.EveryNDaysInterval) % habit.EveryNDaysInterval;
+            if (modulo != 0)
+            {
+                return true;
+            }
+        }
+
         return false;
     }
 
@@ -560,10 +617,17 @@ public class HabitService(
 
     private async Task<HabitDto> MapToDtoAsync(Habit habit, int recentDays, CancellationToken cancellationToken)
     {
+        var safeRecentDays = Math.Clamp(recentDays, 1, 365);
         string todayStr = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
-        string startDateStr = DateTime.UtcNow.AddDays(-(recentDays - 1)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        string startDateStr = DateTime.UtcNow.AddDays(-(safeRecentDays - 1)).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         var completions = await _habitRepository.GetCompletionsRangeAsync(habit.Id, startDateStr, todayStr, cancellationToken);
+        return MapToDtoFromCompletions(habit, completions, safeRecentDays);
+    }
+
+    private static HabitDto MapToDtoFromCompletions(Habit habit, IEnumerable<HabitCompletion> completions, int recentDays)
+    {
+        string todayStr = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         var completionsMap = completions.ToDictionary(c => c.Date);
 
         var recentCells = BuildDayCells(habit, completionsMap, recentDays);

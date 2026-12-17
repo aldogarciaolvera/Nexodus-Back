@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Nexodus_Back.API.Extensions;
+using Nexodus_Back.API.Filters;
 using Nexodus_Back.Application.DTOs;
 using Nexodus_Back.Application.Interfaces;
 
@@ -35,6 +36,7 @@ public static class CardioEndpoints
             var saved = await service.SaveSessionAsync(userId, dto, ct);
             return Results.Created($"/api/cardio/sessions/{saved.Id}", saved);
         })
+        .AddEndpointFilter<ValidationFilter<SaveCardioSessionDto>>()
         .WithName("SaveCardioSession")
         .WithSummary("Guarda una sesión de cardio completada con sus segmentos de estado en vivo y distancia")
         .Produces<CardioSessionDto>(StatusCodes.Status201Created)
@@ -57,6 +59,7 @@ public static class CardioEndpoints
             var plan = await aiService.GenerateCardioPlanAsync(userId, dto, ct);
             return Results.Ok(plan);
         })
+        .AddEndpointFilter<ValidationFilter<GenerateAiCardioRequestDto>>()
         .RequireRateLimiting("AiPolicy")
         .WithName("GenerateAiCardioPlan")
         .WithSummary("Genera una propuesta de cardio con IA (trotar, correr o mixto; aire libre o gym) estructurada por bloques")

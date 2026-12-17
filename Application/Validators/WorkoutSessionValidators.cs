@@ -8,6 +8,7 @@ public class StartWorkoutSessionDtoValidator : AbstractValidator<StartWorkoutSes
     public StartWorkoutSessionDtoValidator()
     {
         RuleFor(x => x.Name)
+            .NotEmpty().When(x => x.Name != null).WithMessage("El nombre de la sesión no puede estar vacío.")
             .MaximumLength(100).WithMessage("El nombre de la sesión no puede exceder 100 caracteres.");
 
         When(x => x.RoutineId.HasValue, () =>
@@ -26,13 +27,16 @@ public class LogWorkoutSetDtoValidator : AbstractValidator<LogWorkoutSetDto>
             .NotEmpty().WithMessage("El ID del ejercicio es obligatorio.");
 
         RuleFor(x => x.SetOrder)
-            .GreaterThan(0).WithMessage("El orden de la serie debe ser mayor a 0.");
+            .InclusiveBetween(1, 100).WithMessage("El orden de la serie debe estar entre 1 y 100.");
+
+        RuleFor(x => x.Type)
+            .IsInEnum().WithMessage("El tipo de serie no es válido.");
 
         RuleFor(x => x.WeightKg)
-            .GreaterThanOrEqualTo(0).WithMessage("El peso en kg no puede ser negativo.");
+            .InclusiveBetween(0, 1000).WithMessage("El peso en kg debe estar entre 0 y 1000.");
 
         RuleFor(x => x.Reps)
-            .GreaterThanOrEqualTo(0).WithMessage("Las repeticiones no pueden ser negativas.");
+            .InclusiveBetween(0, 500).WithMessage("Las repeticiones deben estar entre 0 y 500.");
 
         When(x => x.Rpe.HasValue, () =>
         {
@@ -43,7 +47,7 @@ public class LogWorkoutSetDtoValidator : AbstractValidator<LogWorkoutSetDto>
         When(x => x.DurationSeconds.HasValue, () =>
         {
             RuleFor(x => x.DurationSeconds!.Value)
-                .GreaterThanOrEqualTo(0).WithMessage("La duración en segundos no puede ser negativa.");
+                .InclusiveBetween(0, 86400).WithMessage("La duración en segundos debe estar entre 0 y 86,400.");
         });
     }
 }

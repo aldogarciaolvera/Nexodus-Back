@@ -42,6 +42,8 @@ public static class PantryEndpoints
         .WithName("AddPantryItem")
         .WithSummary("Agrega un ingrediente a la despensa del usuario")
         .Produces<PantryItemDto>(StatusCodes.Status201Created)
+        .ProducesProblem(StatusCodes.Status404NotFound)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
         .ProducesValidationProblem(StatusCodes.Status400BadRequest);
 
         // Agregar múltiples ingredientes en lote a la despensa
@@ -51,9 +53,14 @@ public static class PantryEndpoints
             var items = await service.BulkAddItemsAsync(userId, dtos, ct);
             return Results.Ok(items);
         })
+        .AddEndpointFilter<ValidationFilter<List<CreatePantryItemDto>>>()
+        .RequireRateLimiting("BulkPolicy")
         .WithName("BulkAddPantryItems")
         .WithSummary("Agrega múltiples ingredientes en bloque a la despensa")
-        .Produces<List<PantryItemDto>>(StatusCodes.Status200OK);
+        .Produces<List<PantryItemDto>>(StatusCodes.Status200OK)
+        .ProducesValidationProblem(StatusCodes.Status400BadRequest)
+        .ProducesProblem(StatusCodes.Status403Forbidden)
+        .ProducesProblem(StatusCodes.Status404NotFound);
 
         // Actualizar cantidad o categoría de un ingrediente en la despensa
         group.MapPut("/{id:guid}", async (Guid id, UpdatePantryItemDto dto, IPantryService service, ClaimsPrincipal user, CancellationToken ct) =>

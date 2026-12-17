@@ -25,6 +25,17 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Remove="Nexodus-Back.Tests\**" />
+    <Content Remove="Nexodus-Back.Tests\**" />
+    <EmbeddedResource Remove="Nexodus-Back.Tests\**" />
+    <None Remove="Nexodus-Back.Tests\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="BD\Esquemas\exercises.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <Content Update="BD\Esquemas\stretching-*.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

@@ -36,8 +36,11 @@ public class RecipeService(
         var recipe = await _recipeRepo.GetByIdAsync(id, cancellationToken)
             ?? throw new NotFoundException($"Receta con ID '{id}' no encontrada.");
 
+        EnsureRecipeReadable(recipe, userId);
+
         var variants = await _recipeRepo.GetVariantsAsync(id, cancellationToken);
-        return MapToDto(recipe, variants.Count);
+        var visibleVariantsCount = variants.Count(v => IsRecipeReadable(v, userId));
+        return MapToDto(recipe, visibleVariantsCount);
     }
 
     public async Task<(List<RecipeDto> Items, int TotalCount)> SearchAsync(
@@ -67,10 +70,18 @@ public class RecipeService(
         return (dtos, totalCount);
     }
 
-    public async Task<List<RecipeDto>> GetVariantsAsync(Guid parentRecipeId, CancellationToken cancellationToken = default)
+    public async Task<List<RecipeDto>> GetVariantsAsync(Guid parentRecipeId, Guid? userId = null, CancellationToken cancellationToken = default)
     {
+        var parent = await _recipeRepo.GetByIdAsync(parentRecipeId, cancellationToken)
+            ?? throw new NotFoundException($"Receta con ID '{parentRecipeId}' no encontrada.");
+
+        EnsureRecipeReadable(parent, userId);
+
         var variants = await _recipeRepo.GetVariantsAsync(parentRecipeId, cancellationToken);
-        return variants.Select(v => MapToDto(v)).ToList();
+        return variants
+            .Where(v => IsRecipeReadable(v, userId))
+            .Select(v => MapToDto(v))
+            .ToList();
     }
 
     public async Task<RecipeDto> CreateAsync(Guid userId, CreateRecipeDto dto, CancellationToken cancellationToken = default)
@@ -78,7 +89,7 @@ public class RecipeService(
         if (string.IsNullOrWhiteSpace(dto.Name))
             throw new ValidationException("El nombre de la receta es obligatorio.");
 
-        var user = await _userRepo.GetByIdAsync(userId)
+        var user = await _userRepo.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundException("Usuario no encontrado.");
 
         var recipeId = Guid.NewGuid();
@@ -124,7 +135,9 @@ public class RecipeService(
         var parent = await _recipeRepo.GetByIdAsync(parentRecipeId, cancellationToken)
             ?? throw new NotFoundException($"Receta original '{parentRecipeId}' no encontrada.");
 
-        var user = await _userRepo.GetByIdAsync(userId)
+        EnsureRecipeReadable(parent, userId);
+
+        var user = await _userRepo.GetByIdAsync(userId, cancellationToken)
             ?? throw new NotFoundException("Usuario no encontrado.");
 
         var recipeId = Guid.NewGuid();
@@ -176,7 +189,7 @@ public class RecipeService(
             ?? throw new NotFoundException($"Receta con ID '{id}' no encontrada.");
 
         if (recipe.UserId != userId)
-            throw new UnauthorizedException("No tienes permisos para modificar esta receta.");
+            throw new ForbiddenException("No tienes permisos para modificar esta receta.");
 
         if (dto.Name != null) recipe.Name = dto.Name.Trim();
         if (dto.Description != null) recipe.Description = dto.Description.Trim();
@@ -222,7 +235,7 @@ public class RecipeService(
             ?? throw new NotFoundException($"Receta con ID '{id}' no encontrada.");
 
         if (recipe.UserId != userId)
-            throw new UnauthorizedException("No tienes permisos para eliminar esta receta.");
+            throw new ForbiddenException("No tienes permisos para eliminar esta receta.");
 
         await _recipeRepo.DeleteAsync(recipe, cancellationToken);
     }
@@ -240,12 +253,17 @@ public class RecipeService(
         if (recipe == null)
             throw new NotFoundException($"Receta con ID '{dto.RecipeId}' no encontrada.");
 
+        EnsureRecipeReadable(recipe, userId);
+
         var servings = dto.Servings <= 0 ? 1.0 : dto.Servings;
         var scale = servings / Math.Max(1.0, recipe.Servings);
 
         // 1. Sincronizar y registrar cada ingrediente en el catálogo de alimentos (Food) de la BD para futuras comidas
         var localFoodCache = new Dictionary<string, Food>(StringComparer.OrdinalIgnoreCase);
         bool recipeIngredientsUpdated = false;
+
+        var isOwnedByUser = recipe.UserId == userId;
+        var resolvedIngredientFoodIds = new Dictionary<Guid, Guid>();
 
         foreach (var ing in recipe.Ingredients)
         {
@@ -262,10 +280,14 @@ public class RecipeService(
                 {
                     matchedFood = cached;
                 }
-                // Si el ingrediente ya cuenta con un FoodId asignado, validar que exista en la BD
+                // Si el ingrediente ya cuenta con un FoodId asignado, validar que exista y sea accesible
                 else if (ing.FoodId.HasValue)
                 {
-                    matchedFood = await _foodRepo.GetByIdAsync(ing.FoodId.Value, cancellationToken);
+                    var candidate = await _foodRepo.GetByIdAsync(ing.FoodId.Value, cancellationToken);
+                    if (candidate != null && (!candidate.IsCustom || candidate.UserId == null || candidate.UserId == userId))
+                    {
+                        matchedFood = candidate;
+                    }
                 }
 
                 // Buscar en alimentos personalizados del usuario
@@ -329,14 +351,16 @@ public class RecipeService(
                 if (matchedFood != null)
                 {
                     localFoodCache[cleanName] = matchedFood;
-                    if (ing.FoodId != matchedFood.Id)
+                    resolvedIngredientFoodIds[ing.Id] = matchedFood.Id;
+
+                    if (isOwnedByUser && ing.FoodId != matchedFood.Id)
                     {
                         ing.FoodId = matchedFood.Id;
                         recipeIngredientsUpdated = true;
                     }
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogWarning(ex, "No se pudo sincronizar el ingrediente '{FoodName}' en la BD de alimentos", ing.CustomFoodName);
             }
@@ -373,18 +397,18 @@ public class RecipeService(
                 }
             }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             _logger.LogWarning(ex, "No se pudo auto-registrar el plato de receta '{RecipeName}' en la BD de alimentos", recipeName);
         }
 
-        if (recipeIngredientsUpdated)
+        if (isOwnedByUser && recipeIngredientsUpdated)
         {
             try
             {
                 await _recipeRepo.UpdateAsync(recipe, cancellationToken);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 _logger.LogWarning(ex, "No se pudieron actualizar los FoodId de la receta '{RecipeId}'", recipe.Id);
             }
@@ -402,11 +426,15 @@ public class RecipeService(
                 ? $"{i.CustomFoodName} ({cookingSpan})"
                 : i.CustomFoodName;
 
+            var mealFoodId = resolvedIngredientFoodIds.TryGetValue(i.Id, out var resolvedFoodId)
+                ? resolvedFoodId
+                : i.FoodId;
+
             return new MealItem
             {
                 Id = Guid.NewGuid(),
                 MealId = mealId,
-                FoodId = i.FoodId,
+                FoodId = mealFoodId,
                 FoodName = displayFoodName,
                 Quantity = Math.Round(i.Quantity * scale, 1),
                 Unit = i.Unit,
@@ -507,6 +535,17 @@ public class RecipeService(
     }
 
     #region Helpers & Mapping
+
+    private static bool IsRecipeReadable(Recipe recipe, Guid? userId) =>
+        recipe.UserId == null || recipe.IsCommunity || (userId.HasValue && recipe.UserId == userId.Value);
+
+    private static void EnsureRecipeReadable(Recipe recipe, Guid? userId)
+    {
+        if (!IsRecipeReadable(recipe, userId))
+        {
+            throw new ForbiddenException("No tienes permisos para acceder a esta receta privada.");
+        }
+    }
 
     private static List<RecipeIngredient> MapIngredientsFromDto(List<CreateRecipeIngredientDto> dtos, Guid recipeId)
     {

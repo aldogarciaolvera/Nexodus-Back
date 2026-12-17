@@ -480,13 +480,27 @@ public class RoutineAiService(
             catalogByIndex[i + 1] = limitedPool[i];
         }
 
+        var isPreferenceSwap = string.Equals(request.Reason, "Preference", StringComparison.OrdinalIgnoreCase);
+
         var promptBuilder = new StringBuilder();
-        promptBuilder.AppendLine("Eres Nexodus Coach AI. El usuario descartó un ejercicio porque NO cuenta con esa máquina/equipo específico.");
-        promptBuilder.AppendLine($"Ejercicio descartado: {originalExercise.Name} (Zona: {originalExercise.BodyPart ?? "-"}, Músculo: {originalExercise.Muscle ?? "-"}, Equipo: {originalExercise.Equipment ?? "-"})");
-        promptBuilder.AppendLine($"Objetivo: {NormalizeGoal(request.Goal)} | Nivel: {NormalizeDifficulty(request.DifficultyLevel)}");
-        promptBuilder.AppendLine("Selecciona EL MEJOR ejercicio equivalente de la siguiente lista (usa un `catalogIndex` exacto) con series, reps, descanso y una nota breve en español.");
-        promptBuilder.AppendLine("Responde ÚNICAMENTE con un JSON válido:");
-        promptBuilder.AppendLine("{ \"catalogIndex\": 1, \"sets\": 3, \"reps\": 10, \"restTimeInSeconds\": 90, \"notes\": \"Alternativa sin requerir la máquina descartada\" }");
+        if (isPreferenceSwap)
+        {
+            promptBuilder.AppendLine("Eres Nexodus Coach AI. El usuario quiere cambiar este ejercicio por preferencia personal (sí cuenta con el equipo, pero busca otra variante que le agrade más).");
+            promptBuilder.AppendLine($"Ejercicio a sustituir: {originalExercise.Name} (Zona: {originalExercise.BodyPart ?? "-"}, Músculo: {originalExercise.Muscle ?? "-"}, Equipo: {originalExercise.Equipment ?? "-"})");
+            promptBuilder.AppendLine($"Objetivo: {NormalizeGoal(request.Goal)} | Nivel: {NormalizeDifficulty(request.DifficultyLevel)}");
+            promptBuilder.AppendLine("Analiza y selecciona EL MEJOR ejercicio sustituto biomecánico de la siguiente lista (usa un `catalogIndex` exacto) que trabaje el mismo grupo muscular con un estímulo excelente, junto con series, reps, descanso y una nota breve en español.");
+            promptBuilder.AppendLine("Responde ÚNICAMENTE con un JSON válido:");
+            promptBuilder.AppendLine("{ \"catalogIndex\": 1, \"sets\": 3, \"reps\": 10, \"restTimeInSeconds\": 90, \"notes\": \"Variante equivalente óptima para el mismo músculo\" }");
+        }
+        else
+        {
+            promptBuilder.AppendLine("Eres Nexodus Coach AI. El usuario descartó un ejercicio porque NO cuenta con esa máquina/equipo específico.");
+            promptBuilder.AppendLine($"Ejercicio descartado: {originalExercise.Name} (Zona: {originalExercise.BodyPart ?? "-"}, Músculo: {originalExercise.Muscle ?? "-"}, Equipo: {originalExercise.Equipment ?? "-"})");
+            promptBuilder.AppendLine($"Objetivo: {NormalizeGoal(request.Goal)} | Nivel: {NormalizeDifficulty(request.DifficultyLevel)}");
+            promptBuilder.AppendLine("Selecciona EL MEJOR ejercicio equivalente de la siguiente lista (usa un `catalogIndex` exacto) con series, reps, descanso y una nota breve en español.");
+            promptBuilder.AppendLine("Responde ÚNICAMENTE con un JSON válido:");
+            promptBuilder.AppendLine("{ \"catalogIndex\": 1, \"sets\": 3, \"reps\": 10, \"restTimeInSeconds\": 90, \"notes\": \"Alternativa sin requerir la máquina descartada\" }");
+        }
         promptBuilder.AppendLine("OPCIONES DISPONIBLES (catalogIndex|Nombre|Zona|Músculo|Equipo):");
         foreach (var kvp in catalogByIndex)
         {
@@ -555,7 +569,7 @@ public class RoutineAiService(
 
     private void EnsureApiKeyConfigured()
     {
-        GeminiApiHelper.EnsureApiKeyConfigured(_options, "El servicio de IA no está configurado (GEMINI_API_KEY faltante).");
+        GeminiApiHelper.EnsureApiKeyConfigured(_options, _logger);
     }
 
     private static string BuildUserFocusText(GenerateAiRoutineRequestDto request)

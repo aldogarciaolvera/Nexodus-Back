@@ -44,4 +44,19 @@ public class ExerciseRepository(NexodusDbContext context) : IExerciseRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
     }
+
+    public async Task<HashSet<Guid>> GetExistingIdsAsync(IEnumerable<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        var distinctIds = ids.Distinct().ToList();
+        if (distinctIds.Count == 0)
+            return [];
+
+        var existing = await _context.Exercises
+            .AsNoTracking()
+            .Where(e => distinctIds.Contains(e.Id))
+            .Select(e => e.Id)
+            .ToListAsync(cancellationToken);
+
+        return [.. existing];
+    }
 }

@@ -315,10 +315,7 @@ public class RecipeAiService(
 
     private void EnsureApiKeyConfigured()
     {
-        GeminiApiHelper.EnsureApiKeyConfigured(
-            _options,
-            "La clave GEMINI_API_KEY no está configurada en las variables de entorno del servidor. " +
-            "Por favor, añade 'GEMINI_API_KEY' a tu archivo .env para utilizar el Chef IA de Nexodus.");
+        GeminiApiHelper.EnsureApiKeyConfigured(_options, _logger);
     }
 
     private static string NormalizeCookingState(string? state)

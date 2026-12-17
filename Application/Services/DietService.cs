@@ -72,6 +72,15 @@ public class DietService(
 
     public async Task<DietTargetDto> UpdateTargetAsync(Guid userId, DietTargetDto dto, CancellationToken cancellationToken = default)
     {
+        if (dto.FoodBudgetCategoryId.HasValue)
+        {
+            var budgetCat = await _categoryRepo.GetByIdAsync(dto.FoodBudgetCategoryId.Value, cancellationToken);
+            if (budgetCat == null)
+                throw new NotFoundException($"Categoría de presupuesto '{dto.FoodBudgetCategoryId.Value}' no encontrada.");
+            if (budgetCat.UserId.HasValue && budgetCat.UserId != userId)
+                throw new ForbiddenException("No tienes permiso para usar esta categoría de presupuesto.");
+        }
+
         var entity = new DietTarget
         {
             UserId = userId,
@@ -95,12 +104,12 @@ public class DietService(
         var saved = await _dietTargetRepo.UpsertAsync(entity, cancellationToken);
 
         // Marcar que el usuario ya cuenta con la información de su dieta configurada
-        var user = await _userRepo.GetByIdAsync(userId);
+        var user = await _userRepo.GetByIdAsync(userId, cancellationToken);
         if (user != null && !user.Dieta)
         {
             user.Dieta = true;
             user.UpdatedAt = DateTime.UtcNow;
-            await _userRepo.UpdateAsync(user);
+            await _userRepo.UpdateAsync(user, cancellationToken);
         }
 
         return MapToTargetDto(saved);
@@ -219,7 +228,7 @@ public class DietService(
                 burnedCalories += Math.Max(50.0, sessionBurned);
             }
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Graceful fallback if session queries fail
         }
@@ -238,13 +247,16 @@ public class DietService(
 
                 if (!isRestDay)
                 {
-                    // Check if there is a routine scheduled for this day
+                    // Check if there is a routine scheduled for this day (ISO 1=Mon .. 7=Sun)
                     var routines = await _routineRepo.GetAllByUserIdAsync(userId, cancellationToken);
-                    var routineAssigned = routines.Any(r => r.TargetDay.HasValue && r.TargetDay.Value == (int)parsedDate.DayOfWeek);
-                    isWorkoutDay = routineAssigned || !isRestDay;
+                    var isoDay = parsedDate.DayOfWeek == DayOfWeek.Sunday ? 7 : (int)parsedDate.DayOfWeek;
+                    var hasScheduledDays = routines.Any(r => r.TargetDay.HasValue);
+                    isWorkoutDay = hasScheduledDays
+                        ? routines.Any(r => r.TargetDay == isoDay)
+                        : !isRestDay;
                 }
             }
-            catch
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // If gamification/routine check fails, fallback to weekday = workout, weekend = rest
                 isWorkoutDay = parsedDate.DayOfWeek != DayOfWeek.Saturday && parsedDate.DayOfWeek != DayOfWeek.Sunday;
@@ -270,7 +282,7 @@ public class DietService(
                 var multiplier = targetDto.RestDayCarbMultiplier > 0 ? targetDto.RestDayCarbMultiplier : 0.80;
                 targetCarbsAdjusted = Math.Round(targetDto.CarbsGrams * multiplier, 1);
                 var reducedCarbs = targetDto.CarbsGrams - targetCarbsAdjusted;
-                targetCaloriesAdjusted = Math.Round(targetDto.TargetCalories - (reducedCarbs * 4.0), 1);
+                targetCaloriesAdjusted = Math.Max(0, Math.Round(targetDto.TargetCalories - (reducedCarbs * 4.0), 1));
             }
         }
 
@@ -298,6 +310,8 @@ public class DietService(
 
     public async Task<MealDto> CreateMealAsync(Guid userId, CreateMealDto dto, CancellationToken cancellationToken = default)
     {
+        await ValidateMealFoodAccessAsync(userId, dto.Items.Select(i => i.FoodId), cancellationToken);
+
         var mealId = Guid.NewGuid();
         var items = dto.Items.Select(i => new MealItem
         {
@@ -349,6 +363,8 @@ public class DietService(
 
         if (dto.Items != null)
         {
+            await ValidateMealFoodAccessAsync(userId, dto.Items.Select(i => i.FoodId), cancellationToken);
+
             newItems = dto.Items.Select(item => new MealItem
             {
                 Id = Guid.NewGuid(),
@@ -372,10 +388,10 @@ public class DietService(
             }
             else
             {
-                if (dto.Calories.HasValue) meal.Calories = dto.Calories.Value;
-                if (dto.Protein.HasValue) meal.Protein = dto.Protein.Value;
-                if (dto.Carbs.HasValue) meal.Carbs = dto.Carbs.Value;
-                if (dto.Fat.HasValue) meal.Fat = dto.Fat.Value;
+                meal.Calories = dto.Calories ?? 0;
+                meal.Protein = dto.Protein ?? 0;
+                meal.Carbs = dto.Carbs ?? 0;
+                meal.Fat = dto.Fat ?? 0;
             }
         }
         else
@@ -446,7 +462,7 @@ public class DietService(
                 // Cache into local database for future instant lookups (as public shared food)
                 externalFood.IsCustom = false;
                 externalFood.UserId = null;
-                food = await _foodRepo.CreateAsync(externalFood, cancellationToken);
+                food = await _foodRepo.CreateOrGetPublicByBarcodeAsync(externalFood, cancellationToken);
             }
         }
 
@@ -458,11 +474,7 @@ public class DietService(
 
     public async Task<FoodItemDto> CreateCustomFoodAsync(Guid userId, CreateFoodItemDto dto, CancellationToken cancellationToken = default)
     {
-        if (dto.CategoryId.HasValue && string.IsNullOrWhiteSpace(dto.Category))
-        {
-            var cat = await _categoryRepo.GetByIdAsync(dto.CategoryId.Value);
-            if (cat != null) dto.Category = cat.Name;
-        }
+        dto.Category = await ValidateAndResolveFoodCategoryNameAsync(userId, dto.CategoryId, dto.Category, cancellationToken);
 
         // 1. Si el usuario ya cuenta con un alimento personalizado con el mismo código o nombre, actualizarlo para evitar duplicados
         var existingCustom = await _foodRepo.GetUserCustomFoodAsync(userId, dto.Barcode, dto.Name, cancellationToken);
@@ -548,11 +560,10 @@ public class DietService(
         if (existing == null)
             throw new NotFoundException($"Alimento con ID '{id}' no encontrado.");
 
-        if (dto.CategoryId.HasValue && string.IsNullOrWhiteSpace(dto.Category))
-        {
-            var cat = await _categoryRepo.GetByIdAsync(dto.CategoryId.Value);
-            if (cat != null) dto.Category = cat.Name;
-        }
+        if (existing.IsCustom && existing.UserId != userId)
+            throw new ForbiddenException("No tienes permiso para modificar este alimento personalizado.");
+
+        dto.Category = await ValidateAndResolveFoodCategoryNameAsync(userId, dto.CategoryId, dto.Category, cancellationToken);
 
         // Si ya es un alimento personalizado del usuario autenticado, actualizarlo directamente
         if (existing.IsCustom && existing.UserId == userId)
@@ -658,7 +669,7 @@ public class DietService(
         {
             await _habitService.HandleAutoCompleteTriggerAsync(userId, "WaterLog", dto.AmountMl / 1000.0, cancellationToken);
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Fail-safe
         }
@@ -674,19 +685,26 @@ public class DietService(
 
     public async Task<WaterLogDto> SetWaterAsync(Guid userId, SetWaterDto dto, CancellationToken cancellationToken = default)
     {
+        var previousLog = await _waterRepo.GetByDateAsync(userId, dto.Date, cancellationToken);
+        var previousMl = previousLog?.ConsumedMl ?? 0;
+
         var log = await _waterRepo.SetWaterAsync(userId, dto.Date, dto.TotalMl, cancellationToken);
         var target = await GetTargetAsync(userId, cancellationToken);
 
         var targetMl = target.WaterTargetMl > 0 ? target.WaterTargetMl : 2500;
         var percentage = Math.Round((log.ConsumedMl / targetMl) * 100, 1);
 
-        try
+        var deltaMl = log.ConsumedMl - previousMl;
+        if (deltaMl > 0)
         {
-            await _habitService.HandleAutoCompleteTriggerAsync(userId, "WaterLog", dto.TotalMl / 1000.0, cancellationToken);
-        }
-        catch
-        {
-            // Fail-safe
+            try
+            {
+                await _habitService.HandleAutoCompleteTriggerAsync(userId, "WaterLog", deltaMl / 1000.0, cancellationToken);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Fail-safe
+            }
         }
 
         return new WaterLogDto
@@ -745,7 +763,7 @@ public class DietService(
     {
         var targetHours = dto.TargetHours > 0 ? dto.TargetHours : 16;
         var protocol = string.IsNullOrWhiteSpace(dto.FastingProtocol) ? "16:8" : dto.FastingProtocol;
-        var startTime = dto.StartTime ?? DateTime.UtcNow;
+        var startTime = dto.StartTime.HasValue ? EnsureUtc(dto.StartTime.Value) : DateTime.UtcNow;
 
         var active = await _fastingRepo.StartFastingAsync(userId, targetHours, protocol, startTime, cancellationToken);
 
@@ -961,6 +979,55 @@ public class DietService(
         SodiumMg = entity.SodiumMg,
         PotassiumMg = entity.PotassiumMg,
         IsCustom = entity.IsCustom
+    };
+
+    private async Task ValidateMealFoodAccessAsync(Guid userId, IEnumerable<Guid?> foodIds, CancellationToken cancellationToken)
+    {
+        var ids = foodIds.Where(id => id.HasValue).Select(id => id!.Value).Distinct().ToList();
+        if (ids.Count == 0)
+            return;
+
+        var foodsById = await _foodRepo.GetByIdsAsync(ids, cancellationToken);
+        foreach (var foodId in ids)
+        {
+            if (!foodsById.TryGetValue(foodId, out var food))
+                throw new NotFoundException($"Alimento con ID '{foodId}' no encontrado.");
+
+            if (food.IsCustom && food.UserId.HasValue && food.UserId != userId)
+                throw new ForbiddenException("No tienes permiso para usar un alimento privado de otro usuario.");
+        }
+    }
+
+    private async Task<string?> ValidateAndResolveFoodCategoryNameAsync(
+        Guid userId,
+        Guid? categoryId,
+        string? existingCategoryName,
+        CancellationToken cancellationToken)
+    {
+        if (!categoryId.HasValue)
+            return existingCategoryName;
+
+        var cat = await _categoryRepo.GetByIdAsync(categoryId.Value, cancellationToken);
+        if (cat == null)
+            throw new NotFoundException($"Categoría con ID '{categoryId.Value}' no encontrada.");
+
+        if (cat.UserId.HasValue && cat.UserId != userId)
+            throw new ForbiddenException("No tienes permiso para usar esta categoría.");
+
+        if (!string.Equals(cat.Type, "Food", StringComparison.OrdinalIgnoreCase))
+            throw new ValidationException(new Dictionary<string, string[]>
+            {
+                { "CategoryId", new[] { "La categoría especificada no es de tipo 'Food'." } }
+            });
+
+        return string.IsNullOrWhiteSpace(existingCategoryName) ? cat.Name : existingCategoryName;
+    }
+
+    private static DateTime EnsureUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
     };
 
     #endregion

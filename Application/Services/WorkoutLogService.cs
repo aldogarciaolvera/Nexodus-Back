@@ -53,7 +53,12 @@ public class WorkoutLogService(
             RoutineId = dto.RoutineId,
             DurationInSeconds = dto.DurationInSeconds,
             CompletedExercisesCount = dto.CompletedExercisesCount,
-            DateCompleted = dto.DateCompleted,
+            DateCompleted = dto.DateCompleted.Kind switch
+            {
+                DateTimeKind.Utc => dto.DateCompleted,
+                DateTimeKind.Local => dto.DateCompleted.ToUniversalTime(),
+                _ => DateTime.SpecifyKind(dto.DateCompleted, DateTimeKind.Utc)
+            },
             CreatedAt = DateTime.UtcNow
         };
 

@@ -29,10 +29,7 @@ public class GeminiVisionService(
         string? hint = null,
         CancellationToken cancellationToken = default)
     {
-        GeminiApiHelper.EnsureApiKeyConfigured(
-            _options,
-            "La clave GEMINI_API_KEY no está configurada en las variables de entorno del servidor. " +
-            "Por favor, añade 'GEMINI_API_KEY' a tu archivo .env para utilizar Nexodus Lens.");
+        GeminiApiHelper.EnsureApiKeyConfigured(_options, _logger);
 
         if (string.IsNullOrWhiteSpace(base64Image))
         {

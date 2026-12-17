@@ -14,28 +14,28 @@ namespace Nexodus_Back.Infrastructure.Data;
 /// </summary>
 public static class DataSeeder
 {
-    public static async Task SeedExercisesAsync(NexodusDbContext context, string contentRootPath, ILogger? logger = null)
+    public static async Task SeedExercisesAsync(NexodusDbContext context, string contentRootPath, ILogger? logger = null, CancellationToken cancellationToken = default)
     {
-        if (await context.Exercises.AnyAsync())
+        if (await context.Exercises.AnyAsync(e => e.Category == null || e.Category != "stretching", cancellationToken))
         {
             return; // Ya hay datos
         }
 
-        var filePath = Path.Combine(contentRootPath, "BD", "Esquemas", "exercises.json");
-        
-        // Si no está en Esquemas, intentamos en la ruta anterior BD/exercises.json
-        if (!File.Exists(filePath))
+        var candidates = new[]
         {
-            filePath = Path.Combine(contentRootPath, "BD", "exercises.json");
-        }
+            Path.Combine(contentRootPath, "BD", "Esquemas", "exercises.json"),
+            Path.Combine(AppContext.BaseDirectory, "BD", "Esquemas", "exercises.json"),
+            Path.Combine(contentRootPath, "BD", "exercises.json")
+        };
 
-        if (!File.Exists(filePath))
+        var filePath = candidates.FirstOrDefault(File.Exists);
+        if (string.IsNullOrEmpty(filePath))
         {
-            logger?.LogWarning("DataSeeder: exercises.json no encontrado en {Path}", filePath);
+            logger?.LogWarning("DataSeeder: exercises.json no encontrado en {Path}", candidates[0]);
             return;
         }
 
-        var jsonData = await File.ReadAllTextAsync(filePath);
+        var jsonData = await File.ReadAllTextAsync(filePath, cancellationToken);
         using var jsonDoc = JsonDocument.Parse(jsonData);
         
         var exercisesArray = jsonDoc.RootElement.GetProperty("exercises").EnumerateArray();
@@ -74,12 +74,12 @@ public static class DataSeeder
             exercisesToInsert.Add(exercise);
         }
 
-        await context.Exercises.AddRangeAsync(exercisesToInsert);
-        await context.SaveChangesAsync();
+        await context.Exercises.AddRangeAsync(exercisesToInsert, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
         logger?.LogInformation("DataSeeder: {Count} ejercicios insertados exitosamente.", exercisesToInsert.Count);
     }
 
-    public static async Task SeedStretchingExercisesAsync(NexodusDbContext context, string contentRootPath, ILogger? logger = null)
+    public static async Task SeedStretchingExercisesAsync(NexodusDbContext context, string contentRootPath, ILogger? logger = null, CancellationToken cancellationToken = default)
     {
         var filePath = Path.Combine(contentRootPath, "BD", "Esquemas", "stretching-exercises.json");
         if (!File.Exists(filePath))
@@ -93,7 +93,7 @@ public static class DataSeeder
             return;
         }
 
-        var jsonData = await File.ReadAllTextAsync(filePath);
+        var jsonData = await File.ReadAllTextAsync(filePath, cancellationToken);
         using var jsonDoc = JsonDocument.Parse(jsonData);
         if (!jsonDoc.RootElement.TryGetProperty("exercises", out var exercisesArray) ||
             exercisesArray.ValueKind != JsonValueKind.Array)
@@ -103,8 +103,7 @@ public static class DataSeeder
         }
 
         var existingExercises = await context.Exercises
-            .Where(e => e.Category == "stretching")
-            .ToDictionaryAsync(e => e.ExternalId, e => e, StringComparer.OrdinalIgnoreCase);
+            .ToDictionaryAsync(e => e.ExternalId, e => e, StringComparer.OrdinalIgnoreCase, cancellationToken);
 
         var toInsert = new List<Exercise>();
         var updatedCount = 0;
@@ -127,6 +126,11 @@ public static class DataSeeder
 
             if (existingExercises.TryGetValue(externalId, out var existing))
             {
+                if (!string.Equals(existing.Category, "stretching", StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
                 bool changed = false;
                 if (existing.GifS3Key != gifS3Key) { existing.GifS3Key = gifS3Key; changed = true; }
                 if (existing.ThumbS3Key != thumbS3Key) { existing.ThumbS3Key = thumbS3Key; changed = true; }
@@ -139,7 +143,7 @@ public static class DataSeeder
             }
             else
             {
-                toInsert.Add(new Exercise
+                var created = new Exercise
                 {
                     Id = Guid.NewGuid(),
                     ExternalId = externalId,
@@ -151,18 +155,20 @@ public static class DataSeeder
                     Instructions = instructions,
                     GifS3Key = gifS3Key,
                     ThumbS3Key = thumbS3Key
-                });
+                };
+                toInsert.Add(created);
+                existingExercises[externalId] = created;
             }
         }
 
         if (toInsert.Count > 0)
         {
-            await context.Exercises.AddRangeAsync(toInsert);
+            await context.Exercises.AddRangeAsync(toInsert, cancellationToken);
         }
 
         if (toInsert.Count > 0 || updatedCount > 0)
         {
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(cancellationToken);
             logger?.LogInformation(
                 "DataSeeder: {Inserted} ejercicios de estiramiento insertados y {Updated} actualizados desde stretching-exercises.json.",
                 toInsert.Count,
@@ -170,12 +176,12 @@ public static class DataSeeder
         }
     }
 
-    public static async Task SeedFoodCategoriesAsync(NexodusDbContext context, ILogger? logger = null)
+    public static async Task SeedFoodCategoriesAsync(NexodusDbContext context, ILogger? logger = null, CancellationToken cancellationToken = default)
     {
         // 1. Asegurar que las categorías de comida existan
         var existingCategories = await context.Categories
-            .Where(c => c.Type == "Food")
-            .ToListAsync();
+            .Where(c => c.UserId == null && c.Type == "Food")
+            .ToListAsync(cancellationToken);
 
         var systemCategories = new (string Name, string Description)[]
         {
@@ -219,15 +225,16 @@ public static class DataSeeder
 
         if (toInsert.Count > 0)
         {
-            await context.Categories.AddRangeAsync(toInsert);
-            await context.SaveChangesAsync();
+            await context.Categories.AddRangeAsync(toInsert, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+            existingCategories.AddRange(toInsert);
             logger?.LogInformation("DataSeeder: {Count} categorías de comida insertadas exitosamente.", toInsert.Count);
         }
 
         // 2. Asociar categorías a los alimentos existentes que tengan Category null
         var foodsWithoutCategory = await context.Foods
             .Where(f => f.CategoryId == null && string.IsNullOrEmpty(f.Category))
-            .ToListAsync();
+            .ToListAsync(cancellationToken);
 
         if (foodsWithoutCategory.Count > 0)
         {
@@ -254,14 +261,14 @@ public static class DataSeeder
                 }
             }
 
-            await context.SaveChangesAsync();
+            await context.SaveChangesAsync(cancellationToken);
             logger?.LogInformation("DataSeeder: {Count} alimentos existentes actualizados con su categoría.", foodsWithoutCategory.Count);
         }
     }
 
-    public static async Task SeedFoodsAsync(NexodusDbContext context, ILogger? logger = null)
+    public static async Task SeedFoodsAsync(NexodusDbContext context, ILogger? logger = null, CancellationToken cancellationToken = default)
     {
-        if (await context.Foods.AnyAsync())
+        if (await context.Foods.AnyAsync(cancellationToken))
         {
             return; // Ya hay alimentos en la base de datos
         }
@@ -282,14 +289,14 @@ public static class DataSeeder
             new() { Id = Guid.NewGuid(), Name = "Aguacate Hass", Brand = "Genérico", Barcode = "7501000111232", ServingSize = 100, ServingUnit = "g", Calories = 160, Protein = 2, Carbs = 8.5, Fat = 14.7, Fiber = 6.7, SodiumMg = 7, PotassiumMg = 485, IsCustom = false }
         };
 
-        await context.Foods.AddRangeAsync(defaultFoods);
-        await context.SaveChangesAsync();
+        await context.Foods.AddRangeAsync(defaultFoods, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
         logger?.LogInformation("DataSeeder: {Count} alimentos base insertados exitosamente.", defaultFoods.Count);
     }
 
-    public static async Task SeedRecipesAsync(NexodusDbContext context, ILogger? logger = null)
+    public static async Task SeedRecipesAsync(NexodusDbContext context, ILogger? logger = null, CancellationToken cancellationToken = default)
     {
-        if (await context.Recipes.AnyAsync())
+        if (await context.Recipes.AnyAsync(cancellationToken))
         {
             return; // Ya hay recetas en la base de datos
         }
@@ -433,8 +440,8 @@ public static class DataSeeder
             }
         };
 
-        await context.Recipes.AddRangeAsync(baseRecipes);
-        await context.SaveChangesAsync();
+        await context.Recipes.AddRangeAsync(baseRecipes, cancellationToken);
+        await context.SaveChangesAsync(cancellationToken);
         logger?.LogInformation("DataSeeder: {Count} recetas base insertadas exitosamente.", baseRecipes.Count);
     }
 }

@@ -28,7 +28,8 @@ public record RoutineDto(
     string? CardioType = null,
     string RoutineType = "Strength",
     bool IsTemplate = false,
-    string? Purpose = null
+    string? Purpose = null,
+    int ExerciseCount = 0
 );
 
 public record RoutineExerciseDto(

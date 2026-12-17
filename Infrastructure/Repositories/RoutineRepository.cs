@@ -21,6 +21,7 @@ public class RoutineRepository(NexodusDbContext context) : IRoutineRepository
     {
         return await _context.Routines
             .AsNoTracking()
+            .Include(r => r.RoutineExercises)
             .Where(r => r.UserId == userId)
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync(cancellationToken);

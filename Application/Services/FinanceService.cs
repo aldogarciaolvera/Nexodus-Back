@@ -40,7 +40,7 @@ public class FinanceService(
             Description = request.Description,
             CategoryId = request.CategoryId,
             PaymentMethod = request.PaymentMethod,
-            TransactionDate = request.TransactionDate ?? DateTime.UtcNow,
+            TransactionDate = request.TransactionDate.HasValue ? EnsureUtc(request.TransactionDate.Value) : DateTime.UtcNow,
             CreatedAt = DateTime.UtcNow,
             UpdatedAt = DateTime.UtcNow
         };
@@ -132,7 +132,7 @@ public class FinanceService(
         finance.PaymentMethod = request.PaymentMethod;
         if (request.TransactionDate.HasValue)
         {
-            finance.TransactionDate = request.TransactionDate.Value;
+            finance.TransactionDate = EnsureUtc(request.TransactionDate.Value);
         }
         finance.UpdatedAt = DateTime.UtcNow;
 
@@ -157,6 +157,13 @@ public class FinanceService(
 
         await _financeRepository.DeleteAsync(finance, cancellationToken);
     }
+
+    private static DateTime EnsureUtc(DateTime value) => value.Kind switch
+    {
+        DateTimeKind.Utc => value,
+        DateTimeKind.Local => value.ToUniversalTime(),
+        _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
+    };
 
     private static FinanceDto MapToDto(Finance finance)
     {

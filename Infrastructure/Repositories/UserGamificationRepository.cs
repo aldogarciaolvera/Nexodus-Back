@@ -26,8 +26,22 @@ public class UserGamificationRepository : IUserGamificationRepository
     public async Task<UserGamification> AddAsync(UserGamification gamification, CancellationToken cancellationToken = default)
     {
         await _context.Set<UserGamification>().AddAsync(gamification, cancellationToken);
-        await _context.SaveChangesAsync(cancellationToken);
-        return gamification;
+        try
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+            return gamification;
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: "23505" })
+        {
+            _context.Entry(gamification).State = EntityState.Detached;
+            var existing = await GetByUserIdAsync(gamification.UserId, cancellationToken);
+            if (existing != null)
+            {
+                return existing;
+            }
+
+            throw;
+        }
     }
 
     public async Task UpdateAsync(UserGamification gamification, CancellationToken cancellationToken = default)

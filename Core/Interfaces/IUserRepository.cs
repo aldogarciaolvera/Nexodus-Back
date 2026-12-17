@@ -41,6 +41,16 @@ public interface IUserRepository
     Task UpdateRefreshTokenAsync(RefreshToken token, CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Atomically marks an unused, non-invalidated, unexpired refresh token as used.
+    /// </summary>
+    Task<bool> TryMarkRefreshTokenUsedAsync(Guid tokenId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Revokes all active refresh tokens belonging to a user (e.g., on token reuse detection).
+    /// </summary>
+    Task RevokeAllUserRefreshTokensAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Finds a user by unique identifier.
     /// </summary>
     Task<User?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);

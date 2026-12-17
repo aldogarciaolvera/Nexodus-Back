@@ -126,7 +126,7 @@ public class WorkoutSessionService(
 
         if (!session.IsActive)
         {
-            throw new ValidationException("No se pueden registrar series en una sesión ya finalizada.");
+            throw new ConflictException("No se pueden registrar series en una sesión ya finalizada.");
         }
 
         var exercise = await _exerciseRepository.GetByIdAsync(dto.ExerciseId, cancellationToken);
@@ -210,7 +210,7 @@ public class WorkoutSessionService(
 
         if (!session.IsActive)
         {
-            throw new ValidationException("No se pueden eliminar series de una sesión ya finalizada.");
+            throw new ConflictException("No se pueden eliminar series de una sesión ya finalizada.");
         }
 
         var set = await _sessionRepository.GetSetByIdAsync(setId, cancellationToken);
@@ -232,7 +232,7 @@ public class WorkoutSessionService(
 
         if (!session.IsActive)
         {
-            throw new ValidationException("La sesión ya fue finalizada anteriormente.");
+            throw new ConflictException("La sesión ya fue finalizada anteriormente.");
         }
 
         DateTime now = DateTime.UtcNow;
@@ -258,7 +258,11 @@ public class WorkoutSessionService(
         // NXP: 50 base XP + 1 XP por cada 100 kg levantados
         session.XpEarned = 50 + (int)(session.TotalVolumeKg / 100.0);
 
-        await _sessionRepository.UpdateAsync(session, cancellationToken);
+        var finishedAtomically = await _sessionRepository.TryFinishSessionAsync(session, cancellationToken);
+        if (!finishedAtomically)
+        {
+            throw new ConflictException("La sesión ya fue finalizada anteriormente.");
+        }
 
         // Registro de actividad y progreso de racha en The Nexodus Protocol
         await _gamificationService.RecordActivityAsync(
@@ -274,7 +278,7 @@ public class WorkoutSessionService(
         {
             await _habitService.HandleAutoCompleteTriggerAsync(userId, "WorkoutSession", 1.0, cancellationToken);
         }
-        catch
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Fail-safe: No interrumpir la finalización de la sesión si el cálculo de hábitos falla
         }
