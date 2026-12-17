@@ -245,72 +245,51 @@ public class RoutineService(
         return await GetRoutineByIdAsync(id, userId, cancellationToken);
     }
 
+    private sealed record StretchingTemplateItemJson(
+        string ExternalId,
+        int Sets,
+        int HoldSeconds,
+        int RestSeconds,
+        string? Unit);
+
     private sealed record StretchingTemplateSpec(
         string Key,
         string Name,
         string Description,
         string Purpose,
         string Difficulty,
-        List<(string ExternalId, int Sets, int HoldSeconds, int RestSeconds)> Items);
+        List<StretchingTemplateItemJson> Items);
 
-    private static readonly List<StretchingTemplateSpec> StretchingTemplates =
-    [
-        new(
-            "night-relax",
-            "Relajación Nocturna",
-            "Secuencia suave de 10 minutos para liberar tensión acumulada y mejorar el descanso.",
-            "Relajación",
-            "Principiante",
-            [
-                ("stretching/neck-side-stretch", 2, 30, 10),
-                ("stretching/cross-body-shoulder-stretch", 2, 30, 10),
-                ("stretching/childs-pose", 2, 45, 15),
-                ("stretching/supine-spinal-twist", 2, 40, 10),
-                ("stretching/seated-butterfly", 2, 45, 10)
-            ]),
-        new(
-            "post-leg-day",
-            "Post-Entreno Pierna y Cadera",
-            "Descarga profunda para cuádriceps, isquiotibiales, glúteos y gemelos tras entrenar pierna.",
-            "Post-Entreno",
-            "Intermedio",
-            [
-                ("stretching/standing-quad-stretch", 2, 35, 10),
-                ("stretching/seated-hamstring-stretch", 2, 40, 10),
-                ("stretching/kneeling-hip-flexor", 2, 40, 10),
-                ("stretching/pigeon-pose", 2, 45, 15),
-                ("stretching/figure-four-glute", 2, 40, 10),
-                ("stretching/wall-calf-stretch", 2, 30, 10)
-            ]),
-        new(
-            "office-back-relief",
-            "Alivio de Espalda y Oficina",
-            "Movilidad rápida para contrarrestar horas sentado: columna, pecho, cuello y muñecas.",
-            "Alivio de Espalda",
-            "Principiante",
-            [
-                ("stretching/cat-cow-mobility", 2, 45, 10),
-                ("stretching/chest-doorway-opener", 2, 35, 10),
-                ("stretching/childs-pose", 2, 45, 10),
-                ("stretching/supine-spinal-twist", 2, 35, 10),
-                ("stretching/neck-side-stretch", 2, 30, 10),
-                ("stretching/wrist-flexor-stretch", 2, 30, 10)
-            ]),
-        new(
-            "full-body-mobility",
-            "Movilidad Full Body",
-            "Rutina integral de flexibilidad de cuerpo completo para días de recuperación activa.",
-            "Movilidad",
-            "Intermedio",
-            [
-                ("stretching/cat-cow-mobility", 2, 45, 10),
-                ("stretching/kneeling-lat-stretch", 2, 40, 10),
-                ("stretching/chest-doorway-opener", 2, 35, 10),
-                ("stretching/kneeling-hip-flexor", 2, 40, 10),
-                ("stretching/pigeon-pose", 2, 45, 10),
-                ("stretching/downward-dog", 2, 45, 15)
-            ])
-    ];
+    private sealed record StretchingTemplatesFileJson(
+        int Version,
+        int Count,
+        List<StretchingTemplateSpec> Templates);
+
+    private static readonly Lazy<List<StretchingTemplateSpec>> StretchingTemplatesLazy = new(LoadStretchingTemplates);
+
+    private static List<StretchingTemplateSpec> LoadStretchingTemplates()
+    {
+        var candidates = new[]
+        {
+            System.IO.Path.Combine(System.IO.Directory.GetCurrentDirectory(), "BD", "Esquemas", "stretching-templates.json"),
+            System.IO.Path.Combine(AppContext.BaseDirectory, "BD", "Esquemas", "stretching-templates.json")
+        };
+
+        var filePath = candidates.FirstOrDefault(System.IO.File.Exists);
+        if (string.IsNullOrEmpty(filePath))
+        {
+            return [];
+        }
+
+        var json = System.IO.File.ReadAllText(filePath);
+        var parsed = JsonSerializer.Deserialize<StretchingTemplatesFileJson>(
+            json,
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+        return parsed?.Templates ?? [];
+    }
+
+    private static List<StretchingTemplateSpec> StretchingTemplates => StretchingTemplatesLazy.Value;
 
     public async Task<List<RoutineDto>> GetStretchingTemplatesAsync(CancellationToken cancellationToken = default)
     {

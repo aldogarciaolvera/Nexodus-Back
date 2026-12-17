@@ -6,7 +6,9 @@ namespace Nexodus_Back.Application.DTOs;
 public record WarmupExerciseDto(
     string Name,
     int DurationSeconds,
-    string? Focus = null
+    string? Focus = null,
+    Guid? ExerciseId = null,
+    string? ThumbUrl = null
 );
 
 public record RoutineDto(

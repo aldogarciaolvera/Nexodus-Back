@@ -18,7 +18,8 @@ public record GenerateAiRoutineRequestDto(
     int? WarmupMinutes = null,
     bool IncludeCardio = false,
     int? CardioMinutes = null,
-    string? CardioType = null
+    string? CardioType = null,
+    string RoutineType = "Strength"
 );
 
 public record SwapAiExerciseRequestDto(
@@ -28,7 +29,8 @@ public record SwapAiExerciseRequestDto(
     List<string>? AvailableEquipment = null,
     string Goal = "Hypertrophy",
     string DifficultyLevel = "Intermedio",
-    string? RoutineName = null
+    string? RoutineName = null,
+    string RoutineType = "Strength"
 );
 
 public record GeneratedAiRoutineResponseDto(

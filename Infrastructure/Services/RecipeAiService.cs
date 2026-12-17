@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
@@ -316,13 +315,10 @@ public class RecipeAiService(
 
     private void EnsureApiKeyConfigured()
     {
-        if (string.IsNullOrWhiteSpace(_options.ApiKey))
-        {
-            throw new ValidationException(
-                "La clave GEMINI_API_KEY no está configurada en las variables de entorno del servidor. " +
-                "Por favor, añade 'GEMINI_API_KEY' a tu archivo .env para utilizar el Chef IA de Nexodus."
-            );
-        }
+        GeminiApiHelper.EnsureApiKeyConfigured(
+            _options,
+            "La clave GEMINI_API_KEY no está configurada en las variables de entorno del servidor. " +
+            "Por favor, añade 'GEMINI_API_KEY' a tu archivo .env para utilizar el Chef IA de Nexodus.");
     }
 
     private static string NormalizeCookingState(string? state)
@@ -349,107 +345,15 @@ public class RecipeAiService(
         };
     }
 
-    private async Task<string> CallGeminiTextApiAsync(string prompt, CancellationToken cancellationToken)
+    private Task<string> CallGeminiTextApiAsync(string prompt, CancellationToken cancellationToken)
     {
-        var primaryModel = string.IsNullOrWhiteSpace(_options.Model) ? "gemini-3.5-flash-lite" : _options.Model.Trim();
-        var candidateModels = new List<string> { primaryModel };
-        foreach (var m in new[] { "gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash" })
-        {
-            if (!candidateModels.Contains(m))
-            {
-                candidateModels.Add(m);
-            }
-        }
-
-        var requestBody = new
-        {
-            contents = new[]
-            {
-                new
-                {
-                    parts = new object[]
-                    {
-                        new { text = prompt }
-                    }
-                }
-            },
-            generationConfig = new
-            {
-                response_mime_type = "application/json",
-                temperature = 0.3
-            }
-        };
-
-        var client = _httpClientFactory.CreateClient("GeminiVision");
-        var jsonPayload = JsonSerializer.Serialize(requestBody);
-
-        HttpResponseMessage? lastResponse = null;
-        string? lastResponseBody = null;
-        string? successfulResponseBody = null;
-
-        foreach (var candidateModel in candidateModels)
-        {
-            var endpoint = $"https://generativelanguage.googleapis.com/v1beta/models/{candidateModel}:generateContent?key={_options.ApiKey}";
-            try
-            {
-                using var httpContent = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-                var response = await client.PostAsync(endpoint, httpContent, cancellationToken);
-                var responseBody = await response.Content.ReadAsStringAsync(cancellationToken);
-
-                if (response.IsSuccessStatusCode)
-                {
-                    successfulResponseBody = responseBody;
-                    _logger.LogInformation("Gemini generó la receta exitosamente con el modelo '{Model}'.", candidateModel);
-                    break;
-                }
-
-                lastResponse = response;
-                lastResponseBody = responseBody;
-
-                _logger.LogWarning("Gemini API devolvió HTTP {Status} con el modelo '{Model}'. Probando modelo de respaldo...", response.StatusCode, candidateModel);
-
-                if (response.StatusCode == HttpStatusCode.ServiceUnavailable ||
-                    response.StatusCode == (HttpStatusCode)429 ||
-                    response.StatusCode == HttpStatusCode.NotFound ||
-                    (int)response.StatusCode >= 500)
-                {
-                    await Task.Delay(350, cancellationToken);
-                    continue;
-                }
-
-                // Errores de cliente fatales (400, 401, etc.)
-                throw new ValidationException($"Error al comunicarse con Google Gemini API ({response.StatusCode}).");
-            }
-            catch (ValidationException)
-            {
-                throw;
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogWarning(ex, "Fallo de conexión al invocar Gemini con el modelo '{Model}'.", candidateModel);
-            }
-        }
-
-        if (string.IsNullOrWhiteSpace(successfulResponseBody))
-        {
-            var status = lastResponse?.StatusCode.ToString() ?? "Unknown";
-            throw new ValidationException($"No se pudo generar la receta con Gemini ({status}). Intenta nuevamente.");
-        }
-
-        using var doc = JsonDocument.Parse(successfulResponseBody);
-        var root = doc.RootElement;
-        if (!root.TryGetProperty("candidates", out var candidates) || candidates.GetArrayLength() == 0)
-        {
-            throw new ValidationException("Google Gemini no generó respuesta para la solicitud.");
-        }
-
-        var textContent = candidates[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString();
-        if (string.IsNullOrWhiteSpace(textContent))
-        {
-            throw new ValidationException("Respuesta vacía recibida desde el Chef IA.");
-        }
-
-        return AiJsonSanitizer.ExtractJson(textContent);
+        return GeminiApiHelper.GenerateJsonTextAsync(
+            _httpClientFactory,
+            _options,
+            _logger,
+            prompt,
+            "la generación de la receta",
+            cancellationToken);
     }
 
     #endregion
