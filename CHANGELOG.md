@@ -1,3 +1,12 @@
+## [0.1.5] - 2026-12-26
+
+### Features
+
+- ajustes de seccion ai
+- Proyecto completo
+- config del proyecto
+- Primer Commit
+
 ## [0.1.4] - 2026-12-17
 
 ### Features

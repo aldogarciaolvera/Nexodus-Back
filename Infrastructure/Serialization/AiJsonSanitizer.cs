@@ -172,16 +172,16 @@ public static partial class AiJsonSanitizer
     /// Sanitizes common AI malformations in JSON strings, such as unquoted units attached to numbers
     /// (e.g. "carbs": 0.0IU -> "carbs": 0.0), missing commas before next property, etc.
     /// </summary>
-    private static readonly TimeSpan RegexTimeout = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan RegexTimeout = TimeSpan.FromSeconds(1);
 
     private static readonly Regex NumericPropsRegex = new(
-        @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*[a-zA-Z]+(?=\s*[,}\]\n\r])",
-        RegexOptions.Compiled,
+        @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*[a-zA-Z]+(\s*[,}\]\n\r])",
+        RegexOptions.NonBacktracking,
         RegexTimeout);
 
     private static readonly Regex MissingCommaRegex = new(
         @"(?i)""(carbs|protein|fat|calories|totalCalories|totalProtein|totalCarbs|totalFat|quantity|prepTimeMinutes|cookTimeMinutes|servings|matchPercentage|stepNumber|confidence|estimatedGrams)""\s*:\s*(-?\d+(?:\.\d+)?)\s*""?([a-zA-Z_][a-zA-Z0-9_]*)""?\s*:",
-        RegexOptions.Compiled,
+        RegexOptions.NonBacktracking,
         RegexTimeout);
 
     public static string Sanitize(string json)
@@ -189,7 +189,7 @@ public static partial class AiJsonSanitizer
         if (string.IsNullOrWhiteSpace(json)) return string.Empty;
 
         // 1. Remove units or text suffixes attached to known numeric properties (e.g. 0.0IU, 10.5g, 250kcal, 0Insignificante)
-        json = NumericPropsRegex.Replace(json, "\"$1\": $2");
+        json = NumericPropsRegex.Replace(json, "\"$1\": $2$3");
 
         // 2. Fix missing comma between number and next property name (e.g. "carbs": 0.0IsOptional: false or "carbs": 0.0 "isOptional": false)
         json = MissingCommaRegex.Replace(json, "\"$1\": $2, \"$3\":");

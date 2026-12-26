@@ -441,4 +441,18 @@ app.MapGet("/health", () => TypedResults.Ok(new { status = "Healthy", timestamp 
     .WithSummary("Comprueba el estado operativo del servicio")
     .WithTags("System");
 
+app.MapGet("/health/ready", async (NexodusDbContext db, CancellationToken ct) =>
+{
+    var canConnect = await db.Database.CanConnectAsync(ct);
+    return canConnect
+        ? Results.Ok(new { status = "Ready", database = "Connected", timestamp = DateTime.UtcNow })
+        : Results.Problem(
+            title: "Service Unavailable",
+            detail: "Database connectivity check failed.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+})
+    .WithName("ReadinessCheck")
+    .WithSummary("Comprueba conectividad con la base de datos")
+    .WithTags("System");
+
 app.Run();
