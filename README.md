@@ -408,13 +408,13 @@ Los servicios de IA (`RoutineAiService`, `CardioAiService`, `RecipeAiService` y 
 La integración con **Open Food Facts** no requiere ninguna API key ni registro previo. Se comunica de forma nativa con la API global v2 identificándose con la cabecera `User-Agent: Nexodus-Nutrition/1.0 (contact@nexodus.app)`. Al escanear un código de barras nuevo, el backend lo descarga de Open Food Facts y lo persiste en la base de datos PostgreSQL local para acelerar todas las consultas futuras.
 
 2.  **Migraciones de Base de Datos y Seed:**
-    Para aplicar las migraciones de Entity Framework Core:
+    Al iniciar la aplicación (en desarrollo o dentro del contenedor Docker), el backend ejecuta automáticamente las migraciones pendientes de Entity Framework Core (`context.Database.MigrateAsync()` — desactivable con `DB_AUTO_MIGRATE=false`) y el `DataSeeder` inyecta ejercicios, estiramientos, categorías de alimentos, alimentos base y recetas desde `BD/Esquemas/*.json`.
+    Si prefieres aplicar migraciones manualmente desde CLI o inicializar vía SQL:
     ```bash
     dotnet ef database update
     ```
-    *Nota: Al correr la aplicación por primera vez, el `DataSeeder` inyectará automáticamente más de 1,300 ejercicios de forma asíncrona desde `BD/Esquemas/exercises.json` a la base de datos.*
+    *Asimismo, en la carpeta `BD/` se encuentran [BD/Script.sql](BD/Script.sql) (esquema PostgreSQL completo, idempotente y sincronizado con `"__EFMigrationsHistory"`) y [BD/Curls.txt](BD/Curls.txt) (colección de comandos cURL listos para probar todos los endpoints).*
     *Las imágenes y GIFs del catálogo se resuelven automáticamente contra el bucket configurado en `S3_BUCKET_NAME` (`S3_PUBLIC_URL` o URLs pre-firmadas S3 v4).*
-    *Asimismo, en la carpeta `BD/` se encuentran `BD/Script.sql` (esquema DDL completo y sincronizado con PostgreSQL) y `BD/Curls.txt` (colección de comandos cURL listos para probar todos los endpoints).*
 
 3.  **Ejecutar:**
     ```bash

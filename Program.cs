@@ -48,7 +48,10 @@ var connectionString = new NpgsqlConnectionStringBuilder
 
 builder.Services.AddDbContext<NexodusDbContext>(options =>
     options.UseNpgsql(connectionString, npgsql =>
-        npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+    {
+        npgsql.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery);
+        npgsql.EnableRetryOnFailure(maxRetryCount: 3, maxRetryDelay: TimeSpan.FromSeconds(5), errorCodesToAdd: null);
+    }));
 
 // Strongly-typed options with startup validation
 builder.Services.AddOptions<JwtOptions>()
@@ -423,12 +426,23 @@ app.MapGamificationEndpoints();
 app.MapHabitEndpoints();
 app.MapCardioEndpoints();
 
-// Seed initial data (skipped during EF design-time CLI execution)
+// Apply pending migrations & seed initial data (skipped during EF design-time CLI execution)
 if (!Microsoft.EntityFrameworkCore.EF.IsDesignTime)
 {
     using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<NexodusDbContext>();
     var seedCt = app.Lifetime.ApplicationStopping;
+
+    var autoMigrate = !string.Equals(
+        Environment.GetEnvironmentVariable("DB_AUTO_MIGRATE"),
+        "false",
+        StringComparison.OrdinalIgnoreCase);
+
+    if (autoMigrate)
+    {
+        await context.Database.MigrateAsync(seedCt);
+    }
+
     await DataSeeder.SeedExercisesAsync(context, app.Environment.ContentRootPath, app.Logger, seedCt);
     await DataSeeder.SeedStretchingExercisesAsync(context, app.Environment.ContentRootPath, app.Logger, seedCt);
     await DataSeeder.SeedFoodsAsync(context, app.Logger, seedCt);
