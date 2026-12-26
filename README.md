@@ -202,7 +202,7 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
     }
     ```
 *   `PUT /api/habits/{id}` - Actualiza la configuración, colores o metas de un hábito.
-*   `POST /api/habits/{id}/check-in` - Registro táctil rápido (+1, cantidad exacta o toggle).
+*   `POST /api/habits/{id}/check-in` - Registro táctil rápido (+1, cantidad exacta, `YesNo`, `Skipped` o toggle).
     ```json
     {
       "date": "2026-11-16",
@@ -324,7 +324,7 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
 *   **Catálogo de Alimentos & Open Food Facts:**
     *   `GET /api/diet/foods/search?query=pechuga&page=1&pageSize=20` - Búsqueda paginada de alimentos por nombre o marca.
     *   `GET /api/diet/foods/barcode/{barcode}` - Búsqueda instantánea por código de barras (EAN/UPC). Si el producto no existe localmente, consulta automáticamente la base de datos abierta global de **Open Food Facts** y lo guarda en caché local.
-    *   `POST /api/diet/foods` - Crea un alimento personalizado con sus valores nutricionales por porción.
+    *   `POST /api/diet/foods` - Registra un nuevo alimento en el catálogo comunitario (o actualiza tu copia personalizada si ya existe).
 *   **Nexodus Lens (Visión Artificial Multimodal con Google Gemini):**
     *   `POST /api/diet/lens/analyze` - Analiza una fotografía de comida en base64 para detectar ingredientes, gramajes estimados, calorías y macronutrientes.
         ```json
@@ -347,8 +347,8 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
 *   `GET /api/recipes` - Busca recetas con filtros por `query`, `mealType`, `dietType`, recetas comunitarias o propias, con paginación.
 *   `GET /api/recipes/{id}` - Obtiene el detalle completo de una receta incluyendo ingredientes y pasos.
 *   `GET /api/recipes/{id}/variants` - Obtiene las variantes derivadas de una receta base.
-*   `POST /api/recipes` - Crea una receta propia o comunitaria con validación estricta de ingredientes y pasos.
-*   `POST /api/recipes/{id}/variants` - Crea una variante derivada vinculada a la receta original.
+*   `POST /api/recipes` - Crea una receta comunitaria con validación estricta de ingredientes y pasos.
+*   `POST /api/recipes/{id}/variants` - Crea una variante comunitaria derivada vinculada a la receta original.
 *   `POST /api/recipes/log` - Registra una receta completa en el diario de comidas, desglosando cada ingrediente atómico para edición libre.
 *   `POST /api/recipes/ai/match-macros` - Genera mediante IA una receta equilibrada para cubrir exactamente los macros restantes del día.
 *   `POST /api/recipes/ai/pantry-cook` - Sugiere recetas optimizadas utilizando los ingredientes disponibles en la despensa del usuario.
@@ -413,7 +413,7 @@ La integración con **Open Food Facts** no requiere ninguna API key ni registro 
     dotnet ef database update
     ```
     *Nota: Al correr la aplicación por primera vez, el `DataSeeder` inyectará automáticamente más de 1,300 ejercicios de forma asíncrona desde `BD/Esquemas/exercises.json` a la base de datos.*
-    *Para sincronizar las imágenes del catálogo y estiramientos hacia tu bucket S3 / Cloudflare R2 (leyendo credenciales desde `.env`), utiliza `BD/upload-exercises-s3.ps1` y `BD/upload-stretching-s3.ps1`.*
+    *Las imágenes y GIFs del catálogo se resuelven automáticamente contra el bucket configurado en `S3_BUCKET_NAME` (`S3_PUBLIC_URL` o URLs pre-firmadas S3 v4).*
     *Asimismo, en la carpeta `BD/` se encuentran `BD/Script.sql` (esquema DDL completo y sincronizado con PostgreSQL) y `BD/Curls.txt` (colección de comandos cURL listos para probar todos los endpoints).*
 
 3.  **Ejecutar:**

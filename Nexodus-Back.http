@@ -1,0 +1,16 @@
+@Nexodus_Back_HostAddress = http://localhost:5079
+
+### Health check
+GET {{Nexodus_Back_HostAddress}}/health
+Accept: application/json
+
+### Login
+POST {{Nexodus_Back_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "Password123!"
+}
+
+###

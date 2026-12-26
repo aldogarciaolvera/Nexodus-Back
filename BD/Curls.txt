@@ -1,0 +1,850 @@
+### Auth Endpoints ###
+
+# Register
+curl -X POST http://localhost:5079/api/auth/register \
+-H "Content-Type: application/json" \
+-d '{
+  "username": "testuser",
+  "email": "test@example.com",
+  "password": "Password123!",
+  "phoneNumber": "1234567890"
+}'
+
+# Login
+curl -X POST http://localhost:5079/api/auth/login \
+-H "Content-Type: application/json" \
+-d '{
+  "email": "test@example.com",
+  "password": "Password123!"
+}'
+
+# Refresh Token
+curl -X POST http://localhost:5079/api/auth/refresh \
+-H "Content-Type: application/json" \
+-d '{
+  "token": "YOUR_EXPIRED_JWT_TOKEN",
+  "refreshToken": "YOUR_REFRESH_TOKEN"
+}'
+
+# --- User Endpoints ---
+
+# Get Current User Data
+curl -X GET http://localhost:5079/api/user/me \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Update Current User Data
+curl -X PUT http://localhost:5079/api/user/me \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer YOUR_JWT_TOKEN" \
+-d '{
+  "username": "newUsername",
+  "email": "new@example.com",
+  "phoneNumber": "0987654321",
+  "weight": 70.5,
+  "height": 1.75,
+  "dieta": true
+}'
+
+
+### System Endpoints ###
+
+# Health Check
+curl -X GET http://localhost:5079/health
+
+
+### Finances Endpoints ###
+# IMPORTANT: Replace YOUR_JWT_TOKEN with a valid token obtained from the Login endpoint.
+
+# Get All Finances
+curl -X GET http://localhost:5079/api/finances/ \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Get Finances Summary
+curl -X GET http://localhost:5079/api/finances/summary \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Get Finance by ID
+# Replace YOUR_TRANSACTION_ID with a valid GUID
+curl -X GET http://localhost:5079/api/finances/YOUR_TRANSACTION_ID \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Create Finance Transaction
+curl -X POST http://localhost:5079/api/finances/ \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer YOUR_JWT_TOKEN" \
+-d '{
+  "transactionType": "Income",
+  "amount": 1500.50,
+  "description": "Pago de nómina quincenal",
+  "categoryId": "UUID_DE_LA_CATEGORIA_OPCIONAL",
+  "paymentMethod": "Tarjeta",
+  "transactionDate": "2026-03-15T12:00:00Z"
+}'
+
+# Update Finance Transaction
+# Replace YOUR_TRANSACTION_ID with a valid GUID
+curl -X PUT http://localhost:5079/api/finances/YOUR_TRANSACTION_ID \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer YOUR_JWT_TOKEN" \
+-d '{
+  "transactionType": "Expense",
+  "amount": 50.00,
+  "description": "Compra de despensa semanal",
+  "categoryId": "UUID_DE_LA_CATEGORIA_OPCIONAL",
+  "paymentMethod": "Efectivo",
+  "transactionDate": "2026-03-16T15:30:00Z"
+}'
+
+# Delete Finance Transaction
+# Replace YOUR_TRANSACTION_ID with a valid GUID
+curl -X DELETE http://localhost:5079/api/finances/YOUR_TRANSACTION_ID \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+### CATEGORIES ###
+
+# Create Category
+curl -X POST http://localhost:5079/api/categories \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"name": "Food", "description": "Groceries and dining out", "monthlyLimit": 500.00}'
+
+# Get All Categories
+curl -X GET http://localhost:5079/api/categories \
+-H "Authorization: Bearer <TOKEN>"
+
+# Get Category by ID
+curl -X GET http://localhost:5079/api/categories/CATEGORY_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+# Update Category
+curl -X PUT http://localhost:5079/api/categories/CATEGORY_ID \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"name": "Food & Dining", "description": "All food expenses", "monthlyLimit": 600.00}'
+
+# Delete Category
+curl -X DELETE http://localhost:5079/api/categories/CATEGORY_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+### TODOLIST & HABITS ENDPOINTS  ###
+
+# Get All Todos and Habits
+curl -X GET http://localhost:5079/api/todos \
+-H "Authorization: Bearer <TOKEN>"
+
+# Get Todo/Habit By ID
+curl -X GET http://localhost:5079/api/todos/TODO_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+# Create Todo (Task)
+curl -X POST http://localhost:5079/api/todos \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"task": "Hacer la compra", "subtitle": "Súper", "tag": "Personal", "urgent": true, "notificationsEnabled": true, "notificationTime": "09:00", "isHabit": false}'
+
+# Create Habit
+curl -X POST http://localhost:5079/api/todos \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"task": "Hacer ejercicio", "isHabit": true, "notificationsEnabled": true, "notificationTime": "07:00", "frequency": "Daily"}'
+
+# Update Todo/Habit
+curl -X PUT http://localhost:5079/api/todos/TODO_ID \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"task": "Hacer ejercicio intenso", "subtitle": "Cardio", "tag": "Salud", "urgent": false, "notificationsEnabled": true, "notificationTime": "07:30", "isHabit": true, "frequency": "Daily", "isCompleted": false}'
+
+# Mark Habit as Completed Today
+curl -X POST http://localhost:5079/api/todos/TODO_ID/complete \
+-H "Authorization: Bearer <TOKEN>"
+
+# Undo Habit Completion Today
+curl -X POST http://localhost:5079/api/todos/TODO_ID/uncompleted \
+-H "Authorization: Bearer <TOKEN>"
+
+# Delete Todo/Habit
+curl -X DELETE http://localhost:5079/api/todos/TODO_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+### NOTES (JOURNAL & IDEAS) ENDPOINTS ###
+
+# Get All Notes
+curl -X GET http://localhost:5079/api/notes \
+-H "Authorization: Bearer <TOKEN>"
+
+# Get Note By ID
+curl -X GET http://localhost:5079/api/notes/NOTE_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+# Create Note
+curl -X POST http://localhost:5079/api/notes \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"type": "diario", "title": "Mi primer dia", "content": "Hoy fue un buen dia...", "checklist": []}'
+
+# Update Note (Ejemplo de cómo mandar un ID existente y crear uno nuevo generando un UUID en el front)
+curl -X PATCH http://localhost:5079/api/notes/NOTE_ID \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{"title": "Mi dia act.", "checklist": [{"id": "UUID_DEL_ITEM_A_ACTUALIZAR", "text": "Terminar tarea", "isCompleted": true}, {"id": "NUEVO_UUID_GENERADO", "text": "Nueva tarea agregada", "isCompleted": false}]}'
+
+# Delete Note
+curl -X DELETE http://localhost:5079/api/notes/NOTE_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+### EXERCISES ENDPOINTS ###
+
+# Get All Exercises (con paginación opcional: page y pageSize)
+curl -X GET "http://localhost:5079/api/exercises?page=1&pageSize=50" \
+-H "Authorization: Bearer <TOKEN>"
+
+# Get Exercise by ID
+curl -X GET http://localhost:5079/api/exercises/EXERCISE_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+### ROUTINES ENDPOINTS ###
+
+# Get All Routines
+curl -X GET http://localhost:5079/api/routines \
+-H "Authorization: Bearer <TOKEN>"
+
+# Get Routine By ID (includes exercises)
+curl -X GET http://localhost:5079/api/routines/ROUTINE_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+# Create Routine
+curl -X POST http://localhost:5079/api/routines \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Push Day",
+  "description": "Rutina de empuje (Pecho, Hombro, Triceps)",
+  "difficultyLevel": "Intermediate",
+  "targetDay": 1,
+  "exercises": [
+    {
+      "exerciseId": "UUID_DEL_EJERCICIO",
+      "sets": 4,
+      "reps": 12,
+      "restTimeInSeconds": 90,
+      "weight": 20.0
+    }
+  ]
+}'
+
+# Update Routine
+curl -X PUT http://localhost:5079/api/routines/ROUTINE_ID \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Push Day Updated",
+  "description": "Rutina de empuje modificada",
+  "difficultyLevel": "Advanced",
+  "targetDay": 3,
+  "exercises": [
+    {
+      "exerciseId": "UUID_DEL_EJERCICIO",
+      "sets": 5,
+      "reps": 10,
+      "restTimeInSeconds": 60,
+      "weight": 22.5
+    }
+  ]
+}'
+
+# Delete Routine
+curl -X DELETE http://localhost:5079/api/routines/ROUTINE_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+### WORKOUT LOGS ENDPOINTS ###
+
+# Get All Workout Logs
+curl -X GET http://localhost:5079/api/workouts \
+-H "Authorization: Bearer <TOKEN>"
+
+# Get Workout Log By ID
+curl -X GET http://localhost:5079/api/workouts/WORKOUT_LOG_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+# Create Workout Log
+curl -X POST http://localhost:5079/api/workouts \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "routineId": "UUID_DE_LA_RUTINA",
+  "durationInSeconds": 3600,
+  "completedExercisesCount": 5,
+  "dateCompleted": "2026-10-07T00:00:00Z"
+}'
+
+# Delete Workout Log
+curl -X DELETE http://localhost:5079/api/workouts/WORKOUT_LOG_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+### DIET & NUTRITION ENDPOINTS ###
+# IMPORTANT: Replace <TOKEN> with a valid JWT token obtained from the Login endpoint.
+
+# --- Perfil y Metas Nutricionales ---
+
+# 1. Obtener Metas Nutricionales
+curl -X GET http://localhost:5079/api/diet/target \
+-H "Authorization: Bearer <TOKEN>"
+
+# 2. Actualizar Metas Nutricionales
+curl -X PUT http://localhost:5079/api/diet/target \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "targetCalories": 2200,
+  "proteinGrams": 160,
+  "carbsGrams": 220,
+  "fatGrams": 70,
+  "waterTargetMl": 3000,
+  "fastingProtocol": "16:8",
+  "eatingWindowStart": "12:00",
+  "eatingWindowEnd": "20:00"
+}'
+
+# 3. Calcular Metas Sugeridas según Biométricos (TDEE / Macros)
+curl -X POST http://localhost:5079/api/diet/calculate-target \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "weight": 75.5,
+  "height": 178,
+  "age": 26,
+  "biologicalSex": "Male",
+  "activityLevel": "Moderate",
+  "goal": "Cut"
+}'
+
+# --- Registro Diario y Comidas ---
+
+# 4. Obtener Resumen Diario de Dieta (Comidas, Totales y Metas)
+curl -X GET "http://localhost:5079/api/diet/daily?date=2026-10-23" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 5. Registrar una Comida
+curl -X POST http://localhost:5079/api/diet/meals \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "date": "2026-10-23",
+  "mealType": "Breakfast",
+  "name": "Overnight Oats & Whey",
+  "time": "08:15",
+  "isCompleted": true,
+  "items": [
+    {
+      "foodId": null,
+      "foodName": "Avena en hojuelas",
+      "quantity": 80,
+      "unit": "g",
+      "calories": 300,
+      "protein": 10,
+      "carbs": 54,
+      "fat": 5
+    },
+    {
+      "foodId": null,
+      "foodName": "Proteína Whey Vainilla",
+      "quantity": 30,
+      "unit": "g",
+      "calories": 120,
+      "protein": 24,
+      "carbs": 2,
+      "fat": 1.5
+    }
+  ]
+}'
+
+# 6. Actualizar una Comida
+# Reemplazar MEAL_ID con un UUID válido
+curl -X PUT http://localhost:5079/api/diet/meals/MEAL_ID \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "mealType": "Breakfast",
+  "name": "Overnight Oats con Frutos Rojos",
+  "time": "08:30",
+  "isCompleted": true,
+  "items": [
+    {
+      "foodId": null,
+      "foodName": "Avena en hojuelas",
+      "quantity": 100,
+      "unit": "g",
+      "calories": 375,
+      "protein": 12.5,
+      "carbs": 67.5,
+      "fat": 6.2
+    }
+  ]
+}'
+
+# 7. Eliminar una Comida
+# Reemplazar MEAL_ID con un UUID válido
+curl -X DELETE http://localhost:5079/api/diet/meals/MEAL_ID \
+-H "Authorization: Bearer <TOKEN>"
+
+# --- Catálogo de Alimentos ---
+
+# 8. Buscar Alimentos en el Catálogo
+curl -X GET "http://localhost:5079/api/diet/foods/search?query=pechuga&page=1&pageSize=20" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 9. Consultar Alimento por Código de Barras
+curl -X GET http://localhost:5079/api/diet/foods/barcode/7501000111222 \
+-H "Authorization: Bearer <TOKEN>"
+
+# 10. Crear Alimento Personalizado
+curl -X POST http://localhost:5079/api/diet/foods \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Pechuga de Pollo Cocida",
+  "brand": "Bachoco",
+  "barcode": "7501000111222",
+  "servingSize": 100,
+  "servingUnit": "g",
+  "calories": 165,
+  "protein": 31,
+  "carbs": 0,
+  "fat": 3.6,
+  "sodiumMg": 74,
+  "potassiumMg": 256
+}'
+
+# --- Hidratación ---
+
+# 11. Obtener Consumo de Agua Diario
+curl -X GET "http://localhost:5079/api/diet/water?date=2026-10-23" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 12. Agregar Agua Rápida (+ml)
+curl -X POST http://localhost:5079/api/diet/water \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "date": "2026-10-23",
+  "amountMl": 250
+}'
+
+# 13. Ajustar Total de Agua
+curl -X PUT http://localhost:5079/api/diet/water/set \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "date": "2026-10-23",
+  "totalMl": 2000
+}'
+
+# --- Ayuno Intermitente ---
+
+# 14. Obtener Estado en Vivo del Ayuno
+curl -X GET http://localhost:5079/api/diet/fasting/status \
+-H "Authorization: Bearer <TOKEN>"
+
+# 15. Iniciar Sesión de Ayuno
+curl -X POST http://localhost:5079/api/diet/fasting/start \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "targetHours": 16,
+  "fastingProtocol": "16:8"
+}'
+
+# 16. Concluir Sesión de Ayuno
+curl -X POST http://localhost:5079/api/diet/fasting/stop \
+-H "Authorization: Bearer <TOKEN>"
+
+### Gym Live Sessions & Muscle Recovery Endpoints ###
+
+# 1. Iniciar Sesión de Entrenamiento en Vivo
+curl -X POST http://localhost:5079/api/gym/sessions/start \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "routineId": null,
+  "name": "Pecho y Tríceps Obsidian"
+}'
+
+# 2. Obtener Sesión Activa Actual
+curl -X GET http://localhost:5079/api/gym/sessions/active \
+-H "Authorization: Bearer <TOKEN>"
+
+# 3. Obtener Sesión por ID
+curl -X GET http://localhost:5079/api/gym/sessions/<SESSION_ID> \
+-H "Authorization: Bearer <TOKEN>"
+
+# 4. Obtener Historial de Sesiones
+curl -X GET "http://localhost:5079/api/gym/sessions?limit=20" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 5. Registrar o Actualizar Serie
+curl -X POST http://localhost:5079/api/gym/sessions/<SESSION_ID>/sets \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "exerciseId": "<EXERCISE_ID>",
+  "setOrder": 1,
+  "type": "Normal",
+  "weightKg": 80.0,
+  "reps": 8,
+  "rpe": 8.5,
+  "durationSeconds": 0,
+  "isCompleted": true
+}'
+
+# 6. Eliminar Serie
+curl -X DELETE http://localhost:5079/api/gym/sessions/<SESSION_ID>/sets/<SET_ID> \
+-H "Authorization: Bearer <TOKEN>"
+
+# 7. Finalizar Sesión Activa
+curl -X POST http://localhost:5079/api/gym/sessions/<SESSION_ID>/finish \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "notes": "Excelente sesión, nuevo récord en press de banca."
+}'
+
+# 8. Cancelar Sesión
+curl -X DELETE http://localhost:5079/api/gym/sessions/<SESSION_ID> \
+-H "Authorization: Bearer <TOKEN>"
+
+# 9. Obtener Estado de Recuperación Muscular
+curl -X GET http://localhost:5079/api/gym/sessions/recovery/muscle-status \
+-H "Authorization: Bearer <TOKEN>"
+
+# 10. Obtener Récords Personales de Ejercicio
+curl -X GET http://localhost:5079/api/gym/sessions/exercises/<EXERCISE_ID>/records \
+-H "Authorization: Bearer <TOKEN>"
+
+### Nexodus Lens (AI Vision) & Open Food Facts Endpoints ###
+
+# 1. Analizar Foto de Plato con Google Gemini Vision (Nexodus Lens)
+curl -X POST http://localhost:5079/api/diet/lens/analyze \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "base64Image": "<IMAGEN_EN_BASE64>",
+  "mimeType": "image/jpeg",
+  "additionalContext": "Pechuga de pollo asada con arroz y ensalada"
+}'
+
+# 2. Búsqueda por Código de Barras con Fallback a Open Food Facts
+curl -X GET http://localhost:5079/api/diet/foods/barcode/7501000111204 \
+-H "Authorization: Bearer <TOKEN>"
+
+# 3. Resumen Diario con Balance Calórico Neto (Consumidas - Quemadas en Gym)
+curl -X GET "http://localhost:5079/api/diet/daily?date=2026-11-06" \
+-H "Authorization: Bearer <TOKEN>"
+
+
+
+
+
+### Gamification & Rachas Endpoints ###
+
+# Get Gamification & Streak Status
+curl -X GET http://localhost:5079/api/gamification/status \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Update Scheduled Rest Days
+curl -X PUT http://localhost:5079/api/gamification/rest-days \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer YOUR_JWT_TOKEN" \
+-d '{
+  "restDays": ["Saturday", "Sunday"]
+}'
+
+# Restore Broken Streak with Cyphers or Freezes
+curl -X POST http://localhost:5079/api/gamification/streak/restore \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+# Buy Streak Freeze in Cyber Vault
+curl -X POST http://localhost:5079/api/gamification/vault/buy-freeze \
+-H "Authorization: Bearer YOUR_JWT_TOKEN"
+
+
+### Auth Logout (Revocación de Sesión) ###
+
+# Logout / Revocar Refresh Token
+curl -X POST http://localhost:5079/api/auth/logout \
+-H "Content-Type: application/json" \
+-d '{
+  "refreshToken": "TU_REFRESH_TOKEN_AQUI"
+}'
+
+
+### Recipes & AI Chef Endpoints ###
+
+# 1. Buscar Recetas (Catálogo Base, Propias y Comunitarias)
+curl -X GET "http://localhost:5079/api/recipes?query=pollo&mealType=Lunch&page=1&pageSize=20" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 2. Obtener Detalle de Receta por ID
+curl -X GET http://localhost:5079/api/recipes/<RECIPE_ID> \
+-H "Authorization: Bearer <TOKEN>"
+
+# 3. Obtener Variantes Derivadas de una Receta
+curl -X GET http://localhost:5079/api/recipes/<RECIPE_ID>/variants \
+-H "Authorization: Bearer <TOKEN>"
+
+# 4. Crear Nueva Receta Propia o Comunitaria
+curl -X POST http://localhost:5079/api/recipes \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Pechuga al Curry con Arroz",
+  "description": "Receta alta en proteína y rápida de preparar",
+  "mealType": "Lunch",
+  "dietType": "HighProtein",
+  "prepTimeMinutes": 10,
+  "cookTimeMinutes": 20,
+  "servings": 2,
+  "difficulty": "Easy",
+  "isCommunity": true,
+  "tags": ["HighProtein", "Pollo", "Rápido"],
+  "ingredients": [
+    {
+      "customFoodName": "Pechuga de pollo",
+      "cookingState": "Raw",
+      "quantity": 300,
+      "unit": "g",
+      "calories": 495,
+      "protein": 93,
+      "carbs": 0,
+      "fat": 10.8
+    },
+    {
+      "customFoodName": "Arroz blanco cocido",
+      "cookingState": "Cooked",
+      "quantity": 200,
+      "unit": "g",
+      "calories": 260,
+      "protein": 5.4,
+      "carbs": 56.4,
+      "fat": 0.6
+    }
+  ],
+  "steps": [
+    { "stepNumber": 1, "instruction": "Cortar la pechuga en dados y sazonar con curry y sal." },
+    { "stepNumber": 2, "instruction": "Saltear a fuego medio durante 10 minutos." },
+    { "stepNumber": 3, "instruction": "Servir acompañado del arroz caliente." }
+  ]
+}'
+
+# 5. Crear Variante Personalizada de una Receta Existente
+curl -X POST http://localhost:5079/api/recipes/<RECIPE_ID>/variants \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Pechuga al Curry Keto con Coliflor",
+  "description": "Variante baja en carbohidratos sustituyendo el arroz por arroz de coliflor",
+  "mealType": "Lunch",
+  "dietType": "Keto",
+  "prepTimeMinutes": 10,
+  "cookTimeMinutes": 15,
+  "servings": 2,
+  "difficulty": "Easy",
+  "isCommunity": true,
+  "tags": ["Keto", "LowCarb"],
+  "ingredients": [
+    {
+      "customFoodName": "Pechuga de pollo",
+      "quantity": 300,
+      "unit": "g",
+      "calories": 495,
+      "protein": 93,
+      "carbs": 0,
+      "fat": 10.8
+    },
+    {
+      "customFoodName": "Arroz de coliflor",
+      "quantity": 200,
+      "unit": "g",
+      "calories": 50,
+      "protein": 4,
+      "carbs": 6,
+      "fat": 0.5
+    }
+  ],
+  "steps": [
+    { "stepNumber": 1, "instruction": "Cocinar el pollo con especias y saltear la coliflor rallada 5 min." }
+  ]
+}'
+
+# 6. Registrar Receta Completa como Plato en el Diario de Comidas
+curl -X POST http://localhost:5079/api/recipes/log \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "recipeId": "<RECIPE_ID>",
+  "date": "2026-11-16",
+  "mealType": "Lunch",
+  "servings": 1.0
+}'
+
+# 7. Generar Receta con IA Adaptada a Macros Restantes (Chef IA)
+curl -X POST http://localhost:5079/api/recipes/ai/match-macros \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "remainingCalories": 550,
+  "remainingProtein": 45,
+  "remainingCarbs": 40,
+  "remainingFat": 15,
+  "mealType": "Dinner",
+  "dietType": "HighProtein",
+  "preferences": "sin lácteos, preparación menor a 25 minutos",
+  "maxPrepTimeMinutes": 25
+}'
+
+# 8. Sugerir Recetas con Inventario de Despensa (Modo Despensa)
+curl -X POST http://localhost:5079/api/recipes/ai/pantry-cook \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "freeTextIngredients": "tengo 2 huevos, tomate, cebolla y una lata de atún",
+  "mealType": "Dinner",
+  "dietType": "Standard",
+  "useUserPantry": true,
+  "maxPrepTimeMinutes": 30
+}'
+
+# 9. Actualizar Receta Propia
+curl -X PUT http://localhost:5079/api/recipes/<RECIPE_ID> \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Pechuga al Curry Mejorada",
+  "description": "Nueva versión con toque de leche de coco",
+  "servings": 3
+}'
+
+# 10. Eliminar Receta Propia
+curl -X DELETE http://localhost:5079/api/recipes/<RECIPE_ID> \
+-H "Authorization: Bearer <TOKEN>"
+
+
+### Pantry (Despensa del Usuario) Endpoints ###
+
+# 1. Obtener Despensa del Usuario
+curl -X GET http://localhost:5079/api/pantry \
+-H "Authorization: Bearer <TOKEN>"
+
+# 2. Agregar Ingrediente a la Despensa
+curl -X POST http://localhost:5079/api/pantry \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Huevos",
+  "quantity": 12,
+  "unit": "unidades",
+  "category": "Dairy",
+  "expirationDate": "2026-11-30T00:00:00Z"
+}'
+
+# 3. Agregar Múltiples Ingredientes en Lote
+curl -X POST http://localhost:5079/api/pantry/bulk \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '[
+  { "name": "Arroz integral", "quantity": 1000, "unit": "g", "category": "Carb" },
+  { "name": "Aceite de oliva", "quantity": 500, "unit": "ml", "category": "Fat" },
+  { "name": "Avena en hojuelas", "quantity": 800, "unit": "g", "category": "Carb" }
+]'
+
+# 4. Actualizar Ingrediente en Despensa
+curl -X PUT http://localhost:5079/api/pantry/<PANTRY_ITEM_ID> \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "quantity": 6,
+  "unit": "unidades"
+}'
+
+# 5. Eliminar Ingrediente de Despensa
+curl -X DELETE http://localhost:5079/api/pantry/<PANTRY_ITEM_ID> \
+-H "Authorization: Bearer <TOKEN>"
+
+
+### Habits & Habit Tracking Endpoints ###
+
+# 1. Crear Nuevo Hábito
+curl -X POST http://localhost:5079/api/habits \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Beber 2.5L de Agua",
+  "description": "Mantenerse hidratado durante el día laboral",
+  "icon": "water_drop",
+  "color": "#00E5FF",
+  "category": "Health",
+  "habitType": "Build",
+  "trackingType": "Numeric",
+  "targetValue": 2500,
+  "targetUnit": "ml",
+  "onTapAction": "ToggleOrAddOne",
+  "frequencyType": "Daily",
+  "streakUnit": "Days",
+  "autoCompleteSource": "Nexodus.Water",
+  "reminders": [
+    { "time": "09:00", "daysOfWeek": "Monday,Tuesday,Wednesday,Thursday,Friday", "isEnabled": true },
+    { "time": "15:00", "daysOfWeek": "Monday,Tuesday,Wednesday,Thursday,Friday", "isEnabled": true }
+  ]
+}'
+
+# 2. Obtener Todos los Hábitos (con Cuadrícula Reciente)
+curl -X GET "http://localhost:5079/api/habits?includeArchived=false&recentDays=60" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 3. Obtener Detalle de un Hábito por ID
+curl -X GET "http://localhost:5079/api/habits/<HABIT_ID>?recentDays=60" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 4. Actualizar Configuración de un Hábito
+curl -X PUT http://localhost:5079/api/habits/<HABIT_ID> \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "name": "Beber 3L de Agua",
+  "targetValue": 3000,
+  "color": "#00B0FF"
+}'
+
+# 5. Realizar Check-in Rápido de un Hábito (Touch / Increment / Value)
+curl -X POST http://localhost:5079/api/habits/<HABIT_ID>/check-in \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "date": "2026-11-16",
+  "action": "AddAmount",
+  "amount": 500,
+  "note": "Botella de agua después de entrenar"
+}'
+
+# 6. Obtener Historial de Celdas (Heatmap / Cuadrícula de Días)
+curl -X GET "http://localhost:5079/api/habits/<HABIT_ID>/history?days=90" \
+-H "Authorization: Bearer <TOKEN>"
+
+# 7. Obtener Estadísticas Avanzadas del Hábito
+curl -X GET http://localhost:5079/api/habits/<HABIT_ID>/stats \
+-H "Authorization: Bearer <TOKEN>"
+
+# 8. Reordenar Hábitos en la Pantalla Principal
+curl -X POST http://localhost:5079/api/habits/reorder \
+-H "Content-Type: application/json" \
+-H "Authorization: Bearer <TOKEN>" \
+-d '{
+  "orderedHabitIds": [
+    "<HABIT_ID_1>",
+    "<HABIT_ID_2>",
+    "<HABIT_ID_3>"
+  ]
+}'
+
+# 9. Eliminar un Hábito
+curl -X DELETE http://localhost:5079/api/habits/<HABIT_ID> \
+-H "Authorization: Bearer <TOKEN>"

@@ -1,0 +1,2954 @@
+{
+  "version": 1,
+  "count": 25,
+  "templates": [
+    {
+      "key": "full_body",
+      "name": "Estiramiento de Cuerpo Completo",
+      "description": "Rutina equilibrada para movilizar hombros, espalda, caderas y piernas de pies a cabeza.",
+      "purpose": "Cuerpo Completo",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-155",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-238",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-143",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-197",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-196",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-201",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-202",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-334",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "m",
+      "name": "Activación Matutina y Core",
+      "description": "Despierta tu cuerpo por la mañana con movilidad suave y activación de zona media.",
+      "purpose": "Diario y Relajación",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-11",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-4",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-0",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-48",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-10",
+          "sets": 1,
+          "holdSeconds": 25,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-3",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-155",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-140",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-15",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "s",
+      "name": "Estiramiento Rápido Post-Entreno",
+      "description": "Enfriamiento esencial para descargar cuádriceps, pantorrillas, brazos y espalda.",
+      "purpose": "Diario y Relajación",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-218",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-219",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-201",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-202",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-11",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-222",
+          "sets": 1,
+          "holdSeconds": 50,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-239",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-240",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "y",
+      "name": "Relajación Nocturna para Dormir",
+      "description": "Secuencia lenta en el suelo para liberar estrés acumulado y preparar el cuerpo para el descanso.",
+      "purpose": "Diario y Relajación",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 50,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-306",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-305",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-857",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-864",
+          "sets": 1,
+          "holdSeconds": 50,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-852",
+          "sets": 1,
+          "holdSeconds": 50,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-858",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-222",
+          "sets": 1,
+          "holdSeconds": 50,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-502",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "upper_body",
+      "name": "Estiramiento de Tren Superior",
+      "description": "Abre pecho, relaja hombros y mejora la movilidad de brazos y espalda alta.",
+      "purpose": "Tren Superior",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-299",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-238",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-430",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-268",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-269",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-143",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-305",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-306",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-307",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-308",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-197",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-196",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-400",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "neck",
+      "name": "Alivio de Cuello y Cervicales",
+      "description": "Movilidad cervical guiada para reducir rigidez y tensión en cuello y trapecios.",
+      "purpose": "Tren Superior",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-289",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-290",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-291",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-292",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-293",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-294",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-295",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-297",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-296",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-302",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-299",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-300",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-301",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "shoulder_tension_relief",
+      "name": "Alivio de Tensión en Hombros",
+      "description": "Descarga deltoides, escápulas y cintura escapular tras cargas o estrés diario.",
+      "purpose": "Tren Superior",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-299",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-155",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-430",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-300",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-268",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-269",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-480",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-412",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-301",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "back",
+      "name": "Estiramiento Completo de Espalda",
+      "description": "Descomprime la columna dorsal y lumbar con torsiones y extensiones controladas.",
+      "purpose": "Tren Superior",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-133",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-168",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-239",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-240",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-259",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-260",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-303",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-304",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-11",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-197",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-196",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-305",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-306",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-307",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-308",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "lower_body_1",
+      "name": "Tren Inferior — Nivel 1",
+      "description": "Movilidad fundamental de caderas, aductores, cuádriceps e isquiotibiales.",
+      "purpose": "Tren Inferior",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-158",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-129",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-332",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-333",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-222",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-259",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-260",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-330",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-331",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-398",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-399",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-218",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-219",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-201",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-202",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-149",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "lower_body_2",
+      "name": "Tren Inferior — Nivel 2",
+      "description": "Sesión profunda de flexibilidad para piernas, glúteos y cadena posterior completa.",
+      "purpose": "Tren Inferior",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-158",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-129",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-332",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-333",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-222",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-259",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-260",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-330",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-331",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-398",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-399",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-401",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-402",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-403",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-218",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-219",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-201",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-202",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-149",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-277",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "office_back",
+      "name": "Espalda de Oficina",
+      "description": "Contrarresta las horas frente al escritorio con movilidad torácica y lumbar.",
+      "purpose": "Oficina y Postura",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-299",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-302",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-290",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-291",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-289",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-800",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-801",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-497",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-325",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-420",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-421",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-330",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-331",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-239",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-240",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-502",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "office_neck",
+      "name": "Cuello y Hombros de Oficina",
+      "description": "Pausa activa para aliviar la tensión cervical por uso prolongado de pantalla.",
+      "purpose": "Oficina y Postura",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-185",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-263",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-296",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-290",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-289",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-292",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-293",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-294",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-295",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-595",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-594",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-554",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-131",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "office_hunched",
+      "name": "Corrección de Espalda Encorvada",
+      "description": "Abre el pecho y fortalece la extensión torácica para mejorar la postura.",
+      "purpose": "Oficina y Postura",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-163",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-800",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-801",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-193",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-89",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-800",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-801",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-193",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-89",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "office_sitting",
+      "name": "Alivio por Estar Sentado",
+      "description": "Libera flexores de cadera, zona lumbar y glúteos acortados por estar sentado.",
+      "purpose": "Oficina y Postura",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-325",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-259",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-197",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-260",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-196",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-398",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-399",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-9",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-802",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-801",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "qu_gan_1",
+      "name": "Flexión de Tronco — Nivel 1",
+      "description": "Mejora la flexibilidad de espalda e isquiotibiales para alcanzar las puntas de los pies.",
+      "purpose": "Oficina y Postura",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-299",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-238",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-404",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-405",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-163",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-143",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-239",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-240",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-401",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "qu_gan_2",
+      "name": "Flexión de Tronco — Nivel 2",
+      "description": "Progresión avanzada para ganar rango de flexión anterior y soltura lumbar.",
+      "purpose": "Oficina y Postura",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-298",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-299",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-238",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-404",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-405",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-163",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-203",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-204",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-143",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-305",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-306",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-307",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-308",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-11",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-239",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-240",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-325",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-401",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-144",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "knee_pain_relief_1",
+      "name": "Alivio de Rodillas — Nivel 1",
+      "description": "Estiramientos suaves de cadera, cuádriceps e isquiotibiales para reducir carga en la rodilla.",
+      "purpose": "Alivio y Corrección",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-413",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-414",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-481",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-415",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-218",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-219",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-416",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-417",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-415",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-420",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-421",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-482",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-483",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-484",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-332",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-333",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "knee_pain_relief_2",
+      "name": "Alivio de Rodillas — Nivel 2",
+      "description": "Rutina extendida de movilidad y descarga alrededor de la articulación de la rodilla.",
+      "purpose": "Alivio y Corrección",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-413",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-414",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-481",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-415",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-426",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-427",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-424",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-425",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-422",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-423",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-415",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-482",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-483",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-484",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "o",
+      "name": "Corrección de Piernas en O",
+      "description": "Secuencia enfocada en aductores, cadera y alineación de tren inferior.",
+      "purpose": "Alivio y Corrección",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-78",
+          "sets": 1,
+          "holdSeconds": 12,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-76",
+          "sets": 1,
+          "holdSeconds": 12,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-361",
+          "sets": 1,
+          "holdSeconds": 15,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-11",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-125",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-74",
+          "sets": 1,
+          "holdSeconds": 10,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-73",
+          "sets": 1,
+          "holdSeconds": 10,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-402",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-403",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-332",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-333",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-402",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-403",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-141",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-198",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-496",
+          "sets": 1,
+          "holdSeconds": 120,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "x",
+      "name": "Corrección de Piernas en X",
+      "description": "Fortalecimiento de glúteo medio y estiramiento de abductores para alinear rodillas.",
+      "purpose": "Alivio y Corrección",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-168",
+          "sets": 1,
+          "holdSeconds": 16,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-125",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-279",
+          "sets": 1,
+          "holdSeconds": 15,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-278",
+          "sets": 1,
+          "holdSeconds": 15,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-52",
+          "sets": 1,
+          "holdSeconds": 15,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-82",
+          "sets": 1,
+          "holdSeconds": 15,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-70",
+          "sets": 1,
+          "holdSeconds": 15,
+          "restSeconds": 10,
+          "unit": "reps"
+        },
+        {
+          "externalId": "stretching/apk-497",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-332",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-333",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-334",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-452",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-218",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-219",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-496",
+          "sets": 1,
+          "holdSeconds": 120,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "run",
+      "name": "Calentamiento Pre-Carrera",
+      "description": "Movilidad dinámica de tobillos, rodillas y caderas antes de salir a correr.",
+      "purpose": "Correr",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-326",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-327",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-328",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-155",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-329",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-154",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-22",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-133",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-140",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-33",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "run2",
+      "name": "Enfriamiento Post-Carrera",
+      "description": "Estiramientos estáticos clave para cuádriceps, pantorrillas e isquiotibiales tras correr.",
+      "purpose": "Correr",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-218",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-219",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-201",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-202",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-149",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-330",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-331",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-332",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-333",
+          "sets": 1,
+          "holdSeconds": 20,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-334",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "split_1",
+      "name": "Entrenamiento de Splits — Nivel 1",
+      "description": "Base progresiva de apertura de cadera e isquiotibiales para iniciarte en el split.",
+      "purpose": "Flexibilidad y Splits",
+      "difficulty": "Principiante",
+      "items": [
+        {
+          "externalId": "stretching/apk-15",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-329",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-275",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-154",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-693",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-641",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-639",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-694",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-695",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-199",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-200",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-637",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-638",
+          "sets": 1,
+          "holdSeconds": 40,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-614",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-706",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-607",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "split_2",
+      "name": "Entrenamiento de Splits — Nivel 2",
+      "description": "Secuencia intermedia de mayor duración para profundizar tu apertura frontal y lateral.",
+      "purpose": "Flexibilidad y Splits",
+      "difficulty": "Intermedio",
+      "items": [
+        {
+          "externalId": "stretching/apk-15",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-329",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-140",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-275",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-154",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-693",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-696",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-698",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-699",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-133",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-642",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-334",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-643",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-644",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-608",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-609",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-706",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-607",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-707",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-708",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    },
+    {
+      "key": "split_3",
+      "name": "Entrenamiento de Splits — Nivel 3",
+      "description": "Sesión intensiva completa orientada a lograr y consolidar el split completo.",
+      "purpose": "Flexibilidad y Splits",
+      "difficulty": "Avanzado",
+      "items": [
+        {
+          "externalId": "stretching/apk-140",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-416",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-417",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-22",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-224",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-693",
+          "sets": 1,
+          "holdSeconds": 60,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-696",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-632",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-702",
+          "sets": 1,
+          "holdSeconds": 30,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-719",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-720",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-643",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-644",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-608",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-609",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-706",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-635",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-636",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-711",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-712",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-624",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        },
+        {
+          "externalId": "stretching/apk-631",
+          "sets": 1,
+          "holdSeconds": 90,
+          "restSeconds": 10,
+          "unit": "s"
+        }
+      ]
+    }
+  ]
+}
