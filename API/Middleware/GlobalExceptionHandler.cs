@@ -78,7 +78,7 @@ public class GlobalExceptionHandler(
         var detail = statusCode switch
         {
             StatusCodes.Status500InternalServerError when !_env.IsDevelopment()
-                => "An unexpected error occurred while processing your request.",
+                => "Ocurrió un error inesperado al procesar tu solicitud. Intenta de nuevo más tarde.",
             _ when exception is BadHttpRequestException && !_env.IsDevelopment()
                 => "La solicitud contiene datos inválidos o mal formados.",
             _ => exception.Message

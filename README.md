@@ -121,6 +121,7 @@ El proyecto sigue estrictamente los principios de **Clean Architecture**:
 
 **Sistema**
 *   `GET /health` - Endpoint para comprobar el estado del servicio (Health Check).
+*   `GET /health/ready` - Comprueba la conectividad con la base de datos PostgreSQL (Readiness Check).
 
 **Finanzas (`/api/finances`)** *(Requieren Autenticación JWT)*
 *   `GET /api/finances/` - Obtiene todas las finanzas del usuario autenticado.

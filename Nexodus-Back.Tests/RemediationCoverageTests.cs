@@ -456,4 +456,33 @@ public class RemediationCoverageTests
         Assert.Equal("Forbidden", doc.RootElement.GetProperty("title").GetString());
         Assert.Equal("Sin acceso", doc.RootElement.GetProperty("detail").GetString());
     }
+
+    [Fact]
+    public async Task GlobalExceptionHandler_UnhandledExceptionInProduction_ReturnsSpanish500WithoutInternalDetails()
+    {
+        // Arrange
+        var env = new Mock<IHostEnvironment>();
+        env.Setup(e => e.EnvironmentName).Returns(Environments.Production);
+        var handler = new GlobalExceptionHandler(Mock.Of<ILogger<GlobalExceptionHandler>>(), env.Object);
+
+        var context = new DefaultHttpContext();
+        context.Request.Path = "/api/auth/register";
+        context.Response.Body = new MemoryStream();
+
+        // Act
+        var handled = await handler.TryHandleAsync(
+            context,
+            new InvalidOperationException("sensitive database detail"),
+            CancellationToken.None);
+
+        context.Response.Body.Seek(0, SeekOrigin.Begin);
+        using var doc = await JsonDocument.ParseAsync(context.Response.Body);
+
+        // Assert
+        Assert.True(handled);
+        Assert.Equal(StatusCodes.Status500InternalServerError, context.Response.StatusCode);
+        var detail = doc.RootElement.GetProperty("detail").GetString() ?? string.Empty;
+        Assert.Contains("Ocurrió un error inesperado", detail);
+        Assert.DoesNotContain("sensitive database detail", detail);
+    }
 }
